@@ -53,7 +53,7 @@ function DonorSearch({ onMatchFound, onLogout }) {
                     <span className="size-2 bg-amber-500 rounded-full animate-pulse"></span>
                     <p className="text-primary font-bold text-xs tracking-widest uppercase">Pending Match</p>
                   </div>
-                  <p className="text-[#131613] dark:text-white text-xl font-bold leading-tight">15kg Prepared Meals</p>
+                  <p className="text-[#131613] dark:text-white text-xl font-bold leading-tight">15 plates Prepared Meals</p>
                   <p className="text-[#6b806c] dark:text-[#a1b0a1] text-sm font-normal">
                     Donation from The Grand Plaza Hotel
                   </p>

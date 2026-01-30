@@ -125,7 +125,7 @@ function DonorMatch({ onDeliveryComplete, onLogout }) {
                         <span className="font-medium">Steamed Rice &amp; Veg</span>
                       </li>
                       <li className="flex justify-between text-sm">
-                        <span className="text-gray-500 italic">5kg</span>
+                        <span className="text-gray-500 italic">5 plates</span>
                         <span className="font-medium">Fresh Fruits</span>
                       </li>
                     </ul>

@@ -5,10 +5,10 @@ import DonorFooter from './DonorFooter';
 
 // Placeholder history data – replace with API when wired
 const PAST_CONTRIBUTIONS = [
-  { id: 1, date: 'Oct 24, 2024', ngoName: 'Downtown Community Kitchen', foodType: 'Prepared Meals (Trays)', quantity: '45 kg', status: 'Delivered' },
-  { id: 2, date: 'Oct 20, 2024', ngoName: 'Harbor Shelter Services', foodType: 'Fresh Bakery & Pastries', quantity: '12 kg', status: 'Delivered' },
-  { id: 3, date: 'Oct 15, 2024', ngoName: 'City Outreach Hub', foodType: 'Bulk Produce (Fruits/Veg)', quantity: '120 kg', status: 'Delivered' },
-  { id: 4, date: 'Oct 12, 2024', ngoName: "St. Mary's Food Bank", foodType: 'Canned Surplus Items', quantity: '65 kg', status: 'Delivered' },
+  { id: 1, date: 'Oct 24, 2024', ngoName: 'Downtown Community Kitchen', foodType: 'Prepared Meals (Trays)', quantity: '45 plates', status: 'Delivered' },
+  { id: 2, date: 'Oct 20, 2024', ngoName: 'Harbor Shelter Services', foodType: 'Fresh Bakery & Pastries', quantity: '12 plates', status: 'Delivered' },
+  { id: 3, date: 'Oct 15, 2024', ngoName: 'City Outreach Hub', foodType: 'Bulk Produce (Fruits/Veg)', quantity: '120 plates', status: 'Delivered' },
+  { id: 4, date: 'Oct 12, 2024', ngoName: "St. Mary's Food Bank", foodType: 'Canned Surplus Items', quantity: '65 plates', status: 'Delivered' },
 ];
 
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -74,7 +74,7 @@ function DonorHistory({ onLogout }) {
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 md:mb-8">
                 <div>
                   <h3 className="text-[#131613] dark:text-white text-lg md:text-xl font-bold">Monthly Contributions</h3>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm">Volume of food donated in kilograms</p>
+                  <p className="text-gray-500 dark:text-gray-400 text-sm">Volume of food donated (plates)</p>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -100,10 +100,10 @@ function DonorHistory({ onLogout }) {
                       key={i}
                       className="flex-1 min-w-0 bg-primary/20 hover:bg-primary/30 rounded-t transition-colors relative group"
                       style={{ height: `${pct}%` }}
-                      title={`${pct} kg`}
+                      title={`${pct} plates`}
                     >
                       <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-gray-800 dark:bg-gray-700 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                        {pct} kg
+                        {pct} plates
                       </span>
                     </div>
                   ))}
@@ -157,7 +157,7 @@ function DonorHistory({ onLogout }) {
                       <th className="px-4 md:px-8 py-3 md:py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
                       <th className="px-4 md:px-8 py-3 md:py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">NGO Name</th>
                       <th className="px-4 md:px-8 py-3 md:py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Food Type</th>
-                      <th className="px-4 md:px-8 py-3 md:py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-right">Quantity</th>
+                      <th className="px-4 md:px-8 py-3 md:py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-right">Quantity (plates)</th>
                       <th className="px-4 md:px-8 py-3 md:py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-center">Status</th>
                     </tr>
                   </thead>

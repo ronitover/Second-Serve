@@ -48,7 +48,7 @@ function NgoDeliverySuccess({ onDonateAgain, onViewHistory, onLogout }) {
                   <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Meals Saved</span>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-ngo-blue font-extrabold text-2xl">~18kg</span>
+                  <span className="text-ngo-blue font-extrabold text-2xl">~18 plates</span>
                   <span className="text-xs font-bold uppercase tracking-widest text-gray-400">CO2 Reduced</span>
                 </div>
               </div>
