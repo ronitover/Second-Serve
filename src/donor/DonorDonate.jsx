@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
 import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
 import { loadGoogleMapsScript } from '../utils/loadGoogleMaps';
+import { getApiUrl } from '../config/api';
 
 const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
@@ -22,6 +24,8 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [googleMapsReady, setGoogleMapsReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const addressInputRef = useRef(null);
   const autocompleteRef = useRef(null);
   const mapContainerRef = useRef(null);
@@ -272,23 +276,78 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
     form.quantity;
   // storage: '' = None (default), 'cold' = Cold Storage
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isFormComplete) return;
-    // Normalize allergens: string (comma-separated) → array for downstream (e.g. NGO display)
-    const allergensArray = form.allergens && form.allergens.trim()
-      ? form.allergens.split(',').map((s) => s.trim()).filter(Boolean)
-      : ['None'];
-    const payload = {
-      ...form,
-      allergens: allergensArray,
-      pickupAddress: form.pickupAddress || undefined,
-      pickupLat: form.pickupLat ?? undefined,
-      pickupLng: form.pickupLng ?? undefined,
-    };
-    console.log('Donation submitted:', payload);
-    if (onSearchStart) {
-      onSearchStart(payload);
+
+    setSubmitError('');
+    setSubmitting(true);
+
+    try {
+      // Get JWT token from localStorage
+      const token = localStorage.getItem('donorToken');
+      if (!token) {
+        setSubmitError('Please log in to continue.');
+        setSubmitting(false);
+        return;
+      }
+
+      // Normalize allergens: string (comma-separated) → array for backend
+      const allergensArray = form.allergens && form.allergens.trim()
+        ? form.allergens.split(',').map((s) => s.trim()).filter(Boolean)
+        : ['None'];
+
+      const payload = {
+        foodName: form.foodName,
+        dietaryType: form.dietaryType,
+        timeCooked: form.timeCooked, // Already in HH:mm 24h format
+        expiryWindow: form.expiryWindow,
+        quantity: form.quantity,
+        storage: form.storage,
+        allergens: allergensArray,
+        pickupAddress: form.pickupAddress || null,
+        pickupLat: form.pickupLat ?? null,
+        pickupLng: form.pickupLng ?? null,
+      };
+
+      // Call API to save donation
+      const response = await axios.post(
+        getApiUrl('/api/donation/create'),
+        payload,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (response.data.success) {
+        console.log('Donation created successfully:', response.data.data);
+        
+        // Handle multiple donations (array) or single donation (backward compatibility)
+        const donations = Array.isArray(response.data.data) ? response.data.data : [response.data.data];
+        
+        // Store donation data and IDs for later use (search/match flow)
+        const donationWithPayload = {
+          ...payload,
+          donationIds: donations.map(d => d.id),
+          donorId: donations[0].donor_id,
+          donations: donations,
+        };
+
+        // Call parent callback with donation data
+        if (onSearchStart) {
+          onSearchStart(donationWithPayload);
+        }
+      } else {
+        setSubmitError('Failed to create donation. Please try again.');
+      }
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Failed to submit donation';
+      setSubmitError(msg);
+      console.error('Donation submission error:', err);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -332,7 +391,7 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
                           value={form.foodName}
                           onChange={handleChange}
                           className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#131613] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 placeholder:text-zinc-400 p-[15px] text-base font-normal leading-normal"
-                          placeholder="e.g., Vegetable Biryani or Penne Pasta"
+                          placeholder="e.g., Vegetable Biryani, Penne Pasta, Rice (comma-separated)"
                         />
                       </label>
                     </div>
@@ -546,17 +605,22 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
 
                 {/* Footer Actions */}
                 <div className="flex flex-col md:flex-row items-center justify-end gap-4 p-8 bg-zinc-50 dark:bg-zinc-800/50 border-t border-primary/10">
+                  {submitError && (
+                    <div className="w-full bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-4">
+                      <p className="text-red-600 dark:text-red-400 text-sm font-medium">{submitError}</p>
+                    </div>
+                  )}
                   <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
                     <button
                       type="submit"
-                      disabled={!isFormComplete}
+                      disabled={!isFormComplete || submitting}
                       className={`flex min-w-[200px] items-center justify-center overflow-hidden rounded-full h-14 px-8 text-base font-black leading-normal tracking-[0.015em] shadow-lg transition-all ${
-                        isFormComplete
+                        isFormComplete && !submitting
                           ? 'bg-primary text-white cursor-pointer hover:brightness-95'
                           : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                       }`}
                     >
-                      <span className="truncate">Submit Donation</span>
+                      <span className="truncate">{submitting ? 'Submitting...' : 'Submit Donation'}</span>
                     </button>
                   </div>
                 </div>

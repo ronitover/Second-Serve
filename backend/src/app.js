@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.routes.js';
 import donorVerifyRoutes from './routes/donorVerify.routes.js';
 import ngoRoutes from './routes/ngo.routes.js';
 import ngoVolunteerRoutes from './routes/ngoVolunteer.routes.js';
+import donationRoutes from './routes/donation.routes.js';
 
 const app = express();
 app.use(cors({ origin: true, credentials: true }));
@@ -15,5 +16,6 @@ app.use('/api/donor', donorRoutes);
 app.use('/api/donor', donorVerifyRoutes);
 app.use('/api/ngo', ngoRoutes);
 app.use('/api/ngo', ngoVolunteerRoutes);
+app.use('/api/donation', donationRoutes);
 
 export default app;
