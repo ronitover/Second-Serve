@@ -3,12 +3,15 @@ import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
 
-// Placeholder history data – replace with API when wired
+// Placeholder history data – Indian NGOs, dates in January 2026
 const PAST_CONTRIBUTIONS = [
-  { id: 1, date: 'Oct 24, 2024', ngoName: 'Downtown Community Kitchen', foodType: 'Prepared Meals (Trays)', quantity: '45 plates', status: 'Delivered' },
-  { id: 2, date: 'Oct 20, 2024', ngoName: 'Harbor Shelter Services', foodType: 'Fresh Bakery & Pastries', quantity: '12 plates', status: 'Delivered' },
-  { id: 3, date: 'Oct 15, 2024', ngoName: 'City Outreach Hub', foodType: 'Bulk Produce (Fruits/Veg)', quantity: '120 plates', status: 'Delivered' },
-  { id: 4, date: 'Oct 12, 2024', ngoName: "St. Mary's Food Bank", foodType: 'Canned Surplus Items', quantity: '65 plates', status: 'Delivered' },
+  { id: 1, date: '30 Jan 2026', ngoName: 'Akshaya Patra Foundation', foodType: 'Dal, rice, roti (meals)', quantity: '80 plates', status: 'Delivered' },
+  { id: 2, date: '27 Jan 2026', ngoName: 'Robin Hood Army', foodType: 'Prepared meals (thali)', quantity: '45 plates', status: 'Delivered' },
+  { id: 3, date: '24 Jan 2026', ngoName: 'Feeding India', foodType: 'Biryani, raita', quantity: '60 plates', status: 'Delivered' },
+  { id: 4, date: '20 Jan 2026', ngoName: 'No Food Waste', foodType: 'South Indian meals', quantity: '55 plates', status: 'Delivered' },
+  { id: 5, date: '15 Jan 2026', ngoName: 'Akshaya Patra Foundation', foodType: 'Pulao, chole, salad', quantity: '70 plates', status: 'Delivered' },
+  { id: 6, date: '10 Jan 2026', ngoName: 'Annapurna Trust', foodType: 'Idli, sambar, chutney', quantity: '90 plates', status: 'Delivered' },
+  { id: 7, date: '5 Jan 2026', ngoName: 'Robin Hood Army', foodType: 'Paratha, curd, pickle', quantity: '50 plates', status: 'Delivered' },
 ];
 
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -22,6 +25,11 @@ function DonorHistory({ onLogout }) {
     (row) => !searchNgo.trim() || row.ngoName.toLowerCase().includes(searchNgo.toLowerCase())
   );
 
+  // Chart data: 6 Months = last 6 months (Jul–Dec), 1 Year = all 12 months
+  const isSixMonths = chartRange === '6 Months';
+  const chartMonths = isSixMonths ? MONTH_LABELS.slice(6, 12) : MONTH_LABELS;
+  const chartValues = isSixMonths ? CHART_BARS.slice(6, 12) : CHART_BARS;
+
   return (
     <div className="bg-background-light dark:bg-background-dark min-h-screen">
       <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
@@ -34,7 +42,7 @@ function DonorHistory({ onLogout }) {
                 Your Impact Journey
               </h1>
               <p className="text-gray-500 dark:text-gray-400 mt-2 font-medium">
-                Tracking your contribution to a zero-hunger world since 2023.
+                Tracking your contribution to a zero-hunger world since January 2026.
               </p>
             </div>
 
@@ -95,9 +103,9 @@ function DonorHistory({ onLogout }) {
               </div>
               <div className="relative h-48 md:h-64 w-full">
                 <div className="absolute inset-0 flex items-end justify-between gap-0.5 md:gap-1 px-0 md:px-2 pb-8">
-                  {CHART_BARS.map((pct, i) => (
+                  {chartValues.map((pct, i) => (
                     <div
-                      key={i}
+                      key={`${chartRange}-${i}`}
                       className="flex-1 min-w-0 bg-primary/20 hover:bg-primary/30 rounded-t transition-colors relative group"
                       style={{ height: `${pct}%` }}
                       title={`${pct} plates`}
@@ -110,7 +118,7 @@ function DonorHistory({ onLogout }) {
                 </div>
                 <svg className="absolute inset-0 h-full w-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1000 100" aria-hidden>
                   <path
-                    d="M0,80 Q83,60 166,70 T332,40 T498,60 T664,30 T830,45 T1000,10"
+                    d={isSixMonths ? 'M0,70 Q166,50 333,60 T666,35 T1000,15' : 'M0,80 Q83,60 166,70 T332,40 T498,60 T664,30 T830,45 T1000,10'}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="3"
@@ -119,7 +127,7 @@ function DonorHistory({ onLogout }) {
                   />
                 </svg>
                 <div className="absolute bottom-0 w-full flex justify-between text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-tighter pt-4">
-                  {MONTH_LABELS.map((m) => (
+                  {chartMonths.map((m) => (
                     <span key={m}>{m}</span>
                   ))}
                 </div>
