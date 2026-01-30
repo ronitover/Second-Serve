@@ -17,7 +17,7 @@ const PAST_CONTRIBUTIONS = [
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const CHART_BARS = [40, 55, 45, 70, 60, 85, 75, 90, 80, 95, 88, 100];
 
-function DonorHistory({ onLogout }) {
+function DonorHistory({ onLogout, onBack }) {
   const [chartRange, setChartRange] = useState('1 Year');
   const [searchNgo, setSearchNgo] = useState('');
 
@@ -34,7 +34,7 @@ function DonorHistory({ onLogout }) {
     <div className="bg-background-light dark:bg-background-dark min-h-screen">
       <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
         <div className="layout-container flex h-full grow flex-col">
-          <DonorHeader onLogout={onLogout} />
+          <DonorHeader onLogout={onLogout} onBack={onBack} />
 
           <main className="flex-1 max-w-[1200px] mx-auto w-full px-4 md:px-6 py-8 md:py-10">
             <div className="mb-8 md:mb-10">

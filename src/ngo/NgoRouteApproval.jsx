@@ -16,12 +16,12 @@ const ROUTE_DATA = {
   trafficNote: 'Light traffic on Ring Road. Route via Okhla Phase 1 is the most efficient.',
 };
 
-function NgoRouteApproval({ onLogout, onBackToDashboard, onApprove }) {
+function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
   return (
     <div className="bg-background-light dark:bg-background-dark min-h-screen">
       <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
         <div className="layout-container flex h-full grow flex-col">
-          <NgoHeader onLogout={onLogout} />
+          <NgoHeader onLogout={onLogout} onBack={onBack} />
 
           <main className="flex-1 flex justify-center py-8">
             <div className="max-w-[1200px] w-full px-4 md:px-6 flex flex-col gap-6">

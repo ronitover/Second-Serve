@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import '../App.css';
 
-function NgoHeader({ onLogout, onLogoClick }) {
+function NgoHeader({ onLogout, onLogoClick, onBack }) {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showNotificationsDropdown, setShowNotificationsDropdown] = useState(false);
   const profileDropdownRef = useRef(null);
@@ -40,12 +40,24 @@ function NgoHeader({ onLogout, onLogoClick }) {
 
   return (
     <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-ngo-blue/10 bg-white dark:bg-background-dark px-10 py-3 sticky top-0 z-50">
-      <button
-        type="button"
-        onClick={onLogoClick}
-        className="flex items-center gap-4 text-ngo-blue cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-ngo-blue/30 rounded-lg"
-        aria-label="SecondServe – show notification"
-      >
+      <div className="flex items-center gap-4">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center gap-2 text-[#131613] dark:text-white hover:text-ngo-blue transition-colors font-medium text-sm"
+            aria-label="Go back"
+          >
+            <span className="material-symbols-outlined text-xl">arrow_back</span>
+            <span>Back</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onLogoClick}
+          className="flex items-center gap-4 text-ngo-blue cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-ngo-blue/30 rounded-lg"
+          aria-label="SecondServe – show notification"
+        >
         <div className="size-8">
           <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
             <g clipPath="url(#clip0_6_535)">
@@ -66,7 +78,8 @@ function NgoHeader({ onLogout, onLogoClick }) {
         <h2 className="text-[#131613] dark:text-white text-xl font-bold leading-tight tracking-[-0.015em]">
           SecondServe
         </h2>
-      </button>
+        </button>
+      </div>
       <div className="flex flex-1 justify-end gap-4 md:gap-8 items-center">
         <nav className="hidden md:flex items-center gap-9">
           {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}

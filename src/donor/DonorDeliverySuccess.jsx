@@ -2,12 +2,12 @@ import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
 
-function DonorDeliverySuccess({ onDonateAgain, onViewHistory, onLogout }) {
+function DonorDeliverySuccess({ onBack, onDonateAgain, onViewHistory, onLogout }) {
   return (
     <div className="bg-background-light dark:bg-background-dark min-h-screen transition-colors duration-300">
       <div className="relative flex h-full min-h-screen w-full flex-col group/design-root overflow-x-hidden">
         <div className="layout-container flex h-full grow flex-col">
-          <DonorHeader onLogout={onLogout} />
+          <DonorHeader onLogout={onLogout} onBack={onBack} />
 
           {/* Main Content Container */}
           <main className="flex-1 flex flex-col items-center justify-center px-4 py-12 relative">

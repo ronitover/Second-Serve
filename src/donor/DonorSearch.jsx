@@ -3,7 +3,7 @@ import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
 
-function DonorSearch({ onMatchFound, onLogout }) {
+function DonorSearch({ onBack, onMatchFound, onLogout }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onMatchFound) {
@@ -14,7 +14,7 @@ function DonorSearch({ onMatchFound, onLogout }) {
   }, [onMatchFound]);
   return (
     <div className="bg-background-light dark:bg-background-dark font-display text-[#131613] dark:text-[#f1f3f1] min-h-screen flex flex-col">
-      <DonorHeader onLogout={onLogout} />
+      <DonorHeader onLogout={onLogout} onBack={onBack} />
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-12">
         <div className="max-w-[800px] w-full flex flex-col items-center">

@@ -23,11 +23,24 @@ function DonorAuth({ onBack, onCreateAccount, onLogin }) {
     <div className="relative flex h-screen w-full flex-col group/design-root overflow-x-hidden">
       {/* Top Navigation Bar */}
       <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark px-6 md:px-10 py-3 z-10">
-        <div className="flex items-center gap-3 text-primary">
+        <div className="flex items-center gap-4">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="flex items-center gap-2 text-[#131613] dark:text-white hover:text-primary transition-colors font-medium text-sm"
+              aria-label="Go back"
+            >
+              <span className="material-symbols-outlined text-xl">arrow_back</span>
+              <span>Back</span>
+            </button>
+          )}
+          <div className="flex items-center gap-3 text-primary">
           <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
             <span className="material-symbols-outlined text-primary" style={{fontVariationSettings: "'FILL' 1"}}>eco</span>
           </div>
           <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+          </div>
         </div>
         <button className="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-gray-100 dark:bg-gray-800 text-[#131613] dark:text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
           <span className="truncate">Help</span>

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import '../App.css';
 
-function DonorHeader({ onLogout }) {
+function DonorHeader({ onLogout, onBack }) {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const profileDropdownRef = useRef(null);
 
@@ -26,6 +26,17 @@ function DonorHeader({ onLogout }) {
   return (
     <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-primary/10 bg-white dark:bg-background-dark px-10 py-3 sticky top-0 z-50">
       <div className="flex items-center gap-4 text-primary">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center gap-2 text-[#131613] dark:text-white hover:text-primary transition-colors font-medium text-sm"
+            aria-label="Go back"
+          >
+            <span className="material-symbols-outlined text-xl">arrow_back</span>
+            <span>Back</span>
+          </button>
+        )}
         <div className="size-8">
           <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
             <g clipPath="url(#clip0_6_535)">

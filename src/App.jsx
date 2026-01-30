@@ -75,11 +75,12 @@ function App() {
       } />
 
       <Route path="/donor/history" element={
-        <DonorHistory onLogout={() => navigate('/donor/login')} />
+        <DonorHistory onLogout={() => navigate('/donor/login')} onBack={() => navigate('/donor/dashboard')} />
       } />
 
       <Route path="/donor/donate" element={
         <DonorDonate
+          onBack={() => navigate('/donor/dashboard')}
           onSearchStart={(formData) => {
             console.log('Donation form submitted:', formData);
             navigate('/donor/search');
@@ -90,6 +91,7 @@ function App() {
 
       <Route path="/donor/search" element={
         <DonorSearch
+          onBack={() => navigate('/donor/donate')}
           onMatchFound={() => navigate('/donor/match')}
           onLogout={() => navigate('/donor/login')}
         />
@@ -97,6 +99,7 @@ function App() {
 
       <Route path="/donor/match" element={
         <DonorMatch
+          onBack={() => navigate('/donor/search')}
           onDeliveryComplete={() => navigate('/donor/success')}
           onLogout={() => navigate('/donor/login')}
         />
@@ -104,6 +107,7 @@ function App() {
 
       <Route path="/donor/success" element={
         <DonorDeliverySuccess
+          onBack={() => navigate('/donor/dashboard')}
           onDonateAgain={() => navigate('/donor/donate')}
           onViewHistory={() => navigate('/donor/dashboard')}
           onLogout={() => navigate('/donor/login')}
@@ -154,12 +158,14 @@ function App() {
       <Route path="/ngo/route-approval" element={
         <NgoRouteApproval
           onLogout={() => navigate('/ngo/login')}
+          onBack={() => navigate('/ngo/dashboard')}
           onBackToDashboard={() => navigate('/ngo/dashboard')}
           onApprove={() => navigate('/ngo/dashboard')}
         />
       } />
       <Route path="/ngo/donate" element={
         <NgoDonate
+          onBack={() => navigate('/ngo/dashboard')}
           onSearchStart={(formData) => {
             console.log('NGO donation form submitted:', formData);
             navigate('/ngo/search');
@@ -169,18 +175,21 @@ function App() {
       } />
       <Route path="/ngo/search" element={
         <NgoSearch
+          onBack={() => navigate('/ngo/donate')}
           onMatchFound={() => navigate('/ngo/match')}
           onLogout={() => navigate('/ngo/login')}
         />
       } />
       <Route path="/ngo/match" element={
         <NgoMatch
+          onBack={() => navigate('/ngo/search')}
           onDeliveryComplete={() => navigate('/ngo/success')}
           onLogout={() => navigate('/ngo/login')}
         />
       } />
       <Route path="/ngo/success" element={
         <NgoDeliverySuccess
+          onBack={() => navigate('/ngo/dashboard')}
           onDonateAgain={() => navigate('/ngo/donate')}
           onViewHistory={() => navigate('/ngo/dashboard')}
           onLogout={() => navigate('/ngo/login')}

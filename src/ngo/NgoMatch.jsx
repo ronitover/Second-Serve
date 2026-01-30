@@ -7,14 +7,14 @@ function generateOtp() {
   return Math.floor(1000 + Math.random() * 9000).toString();
 }
 
-function NgoMatch({ onDeliveryComplete, onLogout }) {
+function NgoMatch({ onBack, onDeliveryComplete, onLogout }) {
   const otp = useMemo(() => generateOtp(), []);
 
   return (
     <div className="bg-background-light dark:bg-background-dark text-[#131613] dark:text-white min-h-screen">
       <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
         <div className="layout-container flex h-full grow flex-col">
-          <NgoHeader onLogout={onLogout} />
+          <NgoHeader onLogout={onLogout} onBack={onBack} />
 
           <main className="flex flex-1 justify-center py-8">
             <div className="layout-content-container flex flex-col max-w-[1200px] w-full px-6 lg:px-10 gap-6">

@@ -3,7 +3,7 @@ import '../App.css';
 import NgoHeader from './NgoHeader';
 import NgoFooter from './NgoFooter';
 
-function NgoDonate({ onSearchStart, onLogout }) {
+function NgoDonate({ onBack, onSearchStart, onLogout }) {
   const [form, setForm] = useState({
     foodName: '',
     dietaryType: '',
@@ -74,7 +74,7 @@ function NgoDonate({ onSearchStart, onLogout }) {
     <div className="bg-background-light dark:bg-background-dark min-h-screen text-[#131613] dark:text-white">
       <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
         <div className="layout-container flex h-full grow flex-col">
-          <NgoHeader onLogout={onLogout} />
+          <NgoHeader onLogout={onLogout} onBack={onBack} />
 
           <main className="px-4 md:px-40 flex flex-1 justify-center py-10">
             <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
