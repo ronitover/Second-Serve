@@ -24,30 +24,31 @@ function DonorAuth({ onBack, onCreateAccount, onLogin }) {
       {/* Top Navigation Bar */}
       <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark px-6 md:px-10 py-3 z-10">
         <div className="flex items-center gap-4">
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex items-center gap-2 text-[#131613] dark:text-white hover:text-primary transition-colors font-medium text-sm"
-              aria-label="Go back"
-            >
-              <span className="material-symbols-outlined text-xl">arrow_back</span>
-              <span>Back</span>
+          {onBack ? (
+            <button type="button" onClick={onBack} className="flex flex-col gap-0 text-left text-primary cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary/30 rounded-lg -m-1 p-1" aria-label="Go back">
+              <div className="flex items-center gap-3">
+                <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                  <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+                </div>
+                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
             </button>
+          ) : (
+            <div className="flex flex-col gap-0 text-primary">
+              <div className="flex items-center gap-3">
+                <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                  <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+                </div>
+                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
+            </div>
           )}
-          <div className="flex items-center gap-3 text-primary">
-          <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
-            <span className="material-symbols-outlined text-primary" style={{fontVariationSettings: "'FILL' 1"}}>eco</span>
-          </div>
-          <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
-          </div>
         </div>
-        <button className="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-gray-100 dark:bg-gray-800 text-[#131613] dark:text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
-          <span className="truncate">Help</span>
-        </button>
       </header>
       {/* Main Content Area */}
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
         <div className="layout-content-container flex flex-col w-full max-w-[440px] bg-white dark:bg-gray-900 shadow-xl rounded-xl p-8 border border-gray-100 dark:border-gray-800">
           {/* Icon/Branding */}
           <div className="flex justify-center mb-6">

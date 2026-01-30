@@ -41,29 +41,21 @@ function NgoHeader({ onLogout, onLogoClick, onBack }) {
   return (
     <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-ngo-blue/10 bg-white dark:bg-background-dark px-10 py-3 sticky top-0 z-50">
       <div className="flex items-center gap-4">
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-2 text-[#131613] dark:text-white hover:text-ngo-blue transition-colors font-medium text-sm"
-            aria-label="Go back"
-          >
-            <span className="material-symbols-outlined text-xl">arrow_back</span>
-            <span>Back</span>
-          </button>
-        )}
         <button
           type="button"
-          onClick={onLogoClick}
-          className="flex items-center gap-4 text-ngo-blue cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-ngo-blue/30 rounded-lg"
-          aria-label="SecondServe – show notification"
+          onClick={() => { if (onBack) onBack(); else onLogoClick?.(); }}
+          className="flex flex-col gap-0 items-start text-left cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-ngo-blue/30 rounded-lg -m-1 p-1"
+          aria-label={onBack ? 'Go back' : 'SecondServe – show notification'}
         >
-        <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
-          <span className="material-symbols-outlined text-primary text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
-        </div>
-        <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">
-          SecondServe
-        </h2>
+          <div className="flex items-center gap-3">
+            <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+              <span className="material-symbols-outlined text-primary text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+            </div>
+            <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">
+              SecondServe
+            </h2>
+          </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
         </button>
       </div>
       <div className="flex flex-1 justify-end gap-4 md:gap-8 items-center">

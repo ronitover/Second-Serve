@@ -59,6 +59,7 @@ function App() {
       <Route path="/donor/register/step2" element={
         <DonorRegistrationStep2
           onBack={() => navigate('/donor/register')}
+          onGoToLogin={() => navigate('/donor/login')}
           onSubmit={(formData) => {
             console.log('Registration Step 2 completed:', formData);
             navigate('/donor/login');
@@ -142,6 +143,7 @@ function App() {
       <Route path="/ngo/register/step2" element={
         <NgoRegistrationStep2
           onBack={() => navigate('/ngo/register')}
+          onGoToLogin={() => navigate('/ngo/login')}
           onSubmit={(formData) => {
             console.log('NGO Registration Step 2 completed:', formData);
             navigate('/ngo/login');

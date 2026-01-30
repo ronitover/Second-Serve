@@ -4,8 +4,7 @@ import '../App.css';
 function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    rememberMe: false
+    password: ''
   });
   const [showPassword, setShowPassword] = useState(false);
 
@@ -37,33 +36,32 @@ function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
       {/* Top Navigation Bar */}
       <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark px-6 md:px-10 py-3 z-10">
         <div className="flex items-center gap-4">
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex items-center gap-2 text-[#131613] dark:text-white hover:text-ngo-blue transition-colors font-medium text-sm"
-              aria-label="Go back"
-            >
-              <span className="material-symbols-outlined text-xl">arrow_back</span>
-              <span>Back</span>
+          {onBack ? (
+            <button type="button" onClick={onBack} className="flex flex-col gap-0 text-left text-primary cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-ngo-blue/30 rounded-lg -m-1 p-1" aria-label="Go back">
+              <div className="flex items-center gap-3">
+                <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                  <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+                </div>
+                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
             </button>
-          )}
-          <div className="flex items-center gap-3 text-primary">
-            <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
-              <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+          ) : (
+            <div className="flex flex-col gap-0 text-primary">
+              <div className="flex items-center gap-3">
+                <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                  <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+                </div>
+                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
             </div>
-            <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
-          </div>
+          )}
         </div>
-        <div className="flex flex-1 justify-end gap-8">
-          <div className="flex items-center gap-9">
-            {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-            <a className="text-[#131613] dark:text-white/80 text-sm font-medium leading-normal hover:text-ngo-blue transition-colors" href="#">How it works</a>
-            {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-            <a className="text-[#131613] dark:text-white/80 text-sm font-medium leading-normal hover:text-ngo-blue transition-colors" href="#">About Us</a>
-          </div>
-          <button 
-            className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-ngo-blue text-white text-sm font-bold leading-normal tracking-[0.015em]"
+        <div className="flex flex-1 justify-end">
+          <button
+            type="button"
+            className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-ngo-blue text-white text-sm font-bold leading-normal tracking-[0.015em] hover:opacity-90 transition-opacity"
             onClick={handleSignUp}
           >
             <span className="truncate">Sign Up</span>
@@ -97,11 +95,7 @@ function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
               </div>
               {/* Password Field */}
               <div className="flex flex-col gap-2">
-                <div className="flex justify-between items-center">
-                  <label className="text-[#131613] dark:text-white/90 text-sm font-semibold leading-normal">Password</label>
-                  {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-                  <a className="text-ngo-blue text-xs font-bold hover:underline" href="#">Forgot password?</a>
-                </div>
+                <label className="text-[#131613] dark:text-white/90 text-sm font-semibold leading-normal">Password</label>
                 <div className="relative">
                   <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#6b806c]">lock</span>
                   <input 
@@ -121,18 +115,6 @@ function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
                     <span className="material-symbols-outlined">{showPassword ? 'visibility_off' : 'visibility'}</span>
                   </button>
                 </div>
-              </div>
-              {/* Remember Me */}
-              <div className="flex items-center gap-2 px-1">
-                <input 
-                  className="rounded text-ngo-blue focus:ring-ngo-blue h-4 w-4 border-[#dee3de] dark:bg-white/5" 
-                  id="remember" 
-                  type="checkbox"
-                  name="rememberMe"
-                  checked={formData.rememberMe}
-                  onChange={handleInputChange}
-                />
-                <label className="text-sm text-[#6b806c] dark:text-white/60" htmlFor="remember">Keep me signed in</label>
               </div>
               {/* Login Button */}
               <button 
@@ -184,14 +166,6 @@ function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
       {/* Footer */}
       <footer className="p-8 text-center text-[#6b806c] dark:text-white/40 text-xs">
         <p>© 2026 SecondServe Redistribution Platform. All rights reserved.</p>
-        <div className="flex justify-center gap-4 mt-2">
-          {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-          <a className="hover:text-ngo-blue" href="#">Privacy Policy</a>
-          {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-          <a className="hover:text-ngo-blue" href="#">Terms of Service</a>
-          {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-          <a className="hover:text-ngo-blue" href="#">Support</a>
-        </div>
       </footer>
     </div>
   );

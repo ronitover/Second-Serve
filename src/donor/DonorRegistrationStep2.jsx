@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import '../App.css';
 
-function DonorRegistrationStep2({ onBack, onSubmit }) {
+function DonorRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
   const [formData, setFormData] = useState({
     foodLicenseNumber: '',
     licenseType: '',
@@ -31,30 +31,34 @@ function DonorRegistrationStep2({ onBack, onSubmit }) {
         {/* Top Navigation Bar */}
         <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark px-6 md:px-10 py-3 z-10">
           <div className="flex items-center gap-4">
-            {onBack && (
-              <button
-                type="button"
-                onClick={onBack}
-                className="flex items-center gap-2 text-[#131613] dark:text-gray-300 hover:text-primary transition-colors font-medium text-sm"
-                aria-label="Go back"
-              >
-                <span className="material-symbols-outlined text-xl">arrow_back</span>
-                <span>Back</span>
+            {onBack ? (
+              <button type="button" onClick={onBack} className="flex flex-col gap-0 text-left text-primary cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary/30 rounded-lg -m-1 p-1" aria-label="Go back">
+                <div className="flex items-center gap-3">
+                  <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                    <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+                  </div>
+                  <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
               </button>
-            )}
-            <div className="flex items-center gap-3 text-primary">
-              <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
-                <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+            ) : (
+              <div className="flex flex-col gap-0 text-primary">
+                <div className="flex items-center gap-3">
+                  <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                    <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+                  </div>
+                  <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
               </div>
-              <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
-            </div>
+            )}
           </div>
-          <div className="flex flex-1 justify-end gap-8">
-            <div className="flex items-center gap-9">
-              {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-              <a className="text-[#131613] dark:text-[#a0b3a1] text-sm font-medium leading-normal hover:text-primary transition-colors" href="#">Support</a>
-            </div>
-            <button className="flex min-w-[84px] cursor-pointer items-center justify-center rounded-full h-10 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-opacity-90 transition-all">
+          <div className="flex flex-1 justify-end">
+            <button
+              type="button"
+              className="flex min-w-[84px] cursor-pointer items-center justify-center rounded-full h-10 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:opacity-90 transition-all"
+              onClick={onGoToLogin}
+            >
               <span className="truncate">Sign In</span>
             </button>
           </div>

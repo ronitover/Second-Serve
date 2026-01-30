@@ -1,42 +1,31 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './App.css';
 
 function RoleSelection() {
-  const [selectedRole, setSelectedRole] = useState(null);
   const navigate = useNavigate();
 
   const handleRoleSelect = (role) => {
-    setSelectedRole(role);
-  };
-
-  const handleContinue = () => {
-    if (selectedRole === 'donor') {
+    if (role === 'donor') {
       navigate('/donor/auth');
-    } else if (selectedRole === 'ngo') {
+    } else if (role === 'ngo') {
       navigate('/ngo/auth');
     }
   };
 
   return (
     <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
-      <div className="layout-container flex h-full grow flex-col">
-        <div className="px-4 md:px-40 flex justify-center py-5">
-          <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
-            <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark px-6 md:px-10 py-3 z-10">
-              <div className="flex items-center gap-3 text-primary">
-                <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
-                  <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
-                </div>
-                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
-              </div>
-              <button type="button" className="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-gray-100 dark:bg-gray-800 text-[#131613] dark:text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
-                <span className="truncate">Help</span>
-              </button>
-            </header>
+      <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark px-6 md:px-10 py-3 z-10">
+        <div className="flex flex-col gap-0 text-primary">
+          <div className="flex items-center gap-3">
+            <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+              <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+            </div>
+            <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
           </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight ml-11">Where food deserves a second chance</p>
         </div>
-        <main className="px-4 md:px-40 flex flex-1 justify-center py-10">
+      </header>
+      <main className="flex flex-1 justify-center px-4 md:px-40 py-10">
           <div className="layout-content-container flex flex-col max-w-[640px] flex-1">
             <div className="flex flex-col gap-2 pb-8">
               <h1 className="text-[#131613] dark:text-white tracking-light text-[32px] md:text-[40px] font-extrabold leading-tight text-center">How would you like to continue?</h1>
@@ -44,7 +33,7 @@ function RoleSelection() {
             </div>
             <div className="flex flex-col gap-6 p-4">
               <div
-                className={`group relative flex items-stretch justify-between gap-6 rounded-xl bg-white dark:bg-[#1c2a1d] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)] border-2 ${selectedRole === 'donor' ? 'border-donor-green' : 'border-transparent'} hover:border-donor-green cursor-pointer transition-all duration-300 transform hover:-translate-y-1`}
+                className="group relative flex items-stretch justify-between gap-6 rounded-xl bg-white dark:bg-[#1c2a1d] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)] border-2 border-transparent hover:border-donor-green cursor-pointer transition-all duration-300 transform hover:-translate-y-1"
                 onClick={() => handleRoleSelect('donor')}
               >
                 <div className="flex flex-[2_2_0px] flex-col gap-4">
@@ -60,6 +49,7 @@ function RoleSelection() {
                   <button
                     className="flex min-w-[140px] items-center justify-center rounded-lg h-10 px-4 bg-donor-green text-white text-sm font-bold leading-normal transition-opacity group-hover:opacity-90"
                     onClick={(e) => { e.stopPropagation(); handleRoleSelect('donor'); }}
+                    type="button"
                   >
                     <span className="truncate">Select Donor Role</span>
                   </button>
@@ -69,7 +59,7 @@ function RoleSelection() {
                 </div>
               </div>
               <div
-                className={`group relative flex items-stretch justify-between gap-6 rounded-xl bg-white dark:bg-[#1c2a1d] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)] border-2 ${selectedRole === 'ngo' ? 'border-ngo-blue' : 'border-transparent'} hover:border-ngo-blue cursor-pointer transition-all duration-300 transform hover:-translate-y-1`}
+                className="group relative flex items-stretch justify-between gap-6 rounded-xl bg-white dark:bg-[#1c2a1d] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)] border-2 border-transparent hover:border-ngo-blue cursor-pointer transition-all duration-300 transform hover:-translate-y-1"
                 onClick={() => handleRoleSelect('ngo')}
               >
                 <div className="flex flex-[2_2_0px] flex-col gap-4">
@@ -85,6 +75,7 @@ function RoleSelection() {
                   <button
                     className="flex min-w-[140px] items-center justify-center rounded-lg h-10 px-4 bg-ngo-blue text-white text-sm font-bold leading-normal transition-opacity group-hover:opacity-90"
                     onClick={(e) => { e.stopPropagation(); handleRoleSelect('ngo'); }}
+                    type="button"
                   >
                     <span className="truncate">Select NGO Role</span>
                   </button>
@@ -94,23 +85,8 @@ function RoleSelection() {
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-4 px-4 py-8 items-center">
-              <button
-                className={`flex min-w-[240px] max-w-[480px] items-center justify-center overflow-hidden rounded-lg h-12 px-5 text-base font-bold leading-normal tracking-[0.015em] transition-colors ${selectedRole ? 'cursor-pointer bg-primary text-white hover:bg-[#256329] dark:hover:bg-[#256329]' : 'cursor-not-allowed bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400'}`}
-                disabled={!selectedRole}
-                onClick={handleContinue}
-              >
-                <span className="truncate">Continue</span>
-              </button>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {/* Don't worry, you can change this setting later.{' '} */}
-                {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-                <a className="text-primary font-semibold hover:underline" href="#">Learn more about roles</a>
-              </p>
-            </div>
           </div>
         </main>
-      </div>
     </div>
   );
 }
