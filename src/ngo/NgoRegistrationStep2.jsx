@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import '../App.css';
+import { isValidPhone, normalizePhoneInput, PHONE_ERROR_MESSAGE, PHONE_LENGTH } from '../utils/phoneValidation';
 
 const VOLUNTEER_COUNT_OPTIONS = [1, 2, 3, 4, 5, 6];
 
@@ -22,7 +23,7 @@ function NgoRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
 
   const handleVolunteerChange = (index, field, value) => {
     if (field === 'number') {
-      value = value.replace(/\D/g, '').slice(0, 10);
+      value = normalizePhoneInput(value);
     }
     setVolunteers(prev => {
       const next = [...prev];
@@ -30,8 +31,6 @@ function NgoRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
       return next;
     });
   };
-
-  const isValidPhone = (num) => /^\d{10}$/.test((num || '').trim());
   const isVolunteerDetailsComplete = volunteers.every(
     (v) => v.name.trim() !== '' && v.number.trim() !== '' && isValidPhone(v.number)
   );
@@ -146,13 +145,13 @@ function NgoRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
                         type="tel"
                         inputMode="numeric"
                         pattern="[0-9]{10}"
-                        maxLength={10}
+                        maxLength={PHONE_LENGTH}
                         value={vol.number}
                         onChange={(e) => handleVolunteerChange(index, 'number', e.target.value)}
                         title="10 digits only"
                       />
                       {vol.number.trim() !== '' && !isValidPhone(vol.number) && (
-                        <p className="text-red-500 text-xs font-medium">Enter a valid 10-digit mobile number</p>
+                        <p className="text-red-500 text-xs font-medium">{PHONE_ERROR_MESSAGE}</p>
                       )}
                     </div>
                   </div>

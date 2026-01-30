@@ -21,6 +21,8 @@ import NgoSearch from './ngo/NgoSearch';
 import NgoMatch from './ngo/NgoMatch';
 import NgoDeliverySuccess from './ngo/NgoDeliverySuccess';
 import NgoRouteApproval from './ngo/NgoRouteApproval';
+import NgoPickupTracking from './ngo/NgoPickupTracking';
+import NgoPickupSuccess from './ngo/NgoPickupSuccess';
 
 function App() {
   const navigate = useNavigate();
@@ -161,7 +163,20 @@ function App() {
           onLogout={() => navigate('/ngo/login')}
           onBack={() => navigate('/ngo/dashboard')}
           onBackToDashboard={() => navigate('/ngo/dashboard')}
-          onApprove={() => navigate('/ngo/dashboard')}
+          onApprove={() => navigate('/ngo/pickup-tracking')}
+        />
+      } />
+      <Route path="/ngo/pickup-tracking" element={
+        <NgoPickupTracking
+          onBackToDashboard={() => navigate('/ngo/dashboard')}
+          onLogout={() => navigate('/ngo/login')}
+          onDeliverySuccess={() => navigate('/ngo/pickup-success')}
+        />
+      } />
+      <Route path="/ngo/pickup-success" element={
+        <NgoPickupSuccess
+          onBackToDashboard={() => navigate('/ngo/dashboard')}
+          onLogout={() => navigate('/ngo/login')}
         />
       } />
       <Route path="/ngo/donate" element={

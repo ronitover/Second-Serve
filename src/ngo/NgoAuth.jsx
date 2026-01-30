@@ -62,7 +62,7 @@ function NgoAuth({ onBack, onCreateAccount, onLogin }) {
           </h1>
           {/* Body Text */}
           <p className="text-gray-600 dark:text-gray-400 text-base font-normal leading-relaxed pb-8 text-center font-display">
-            Join the mission to reduce food waste and support local communities. Connect directly with NGOs in your area.
+            Join the mission to reduce food waste and support local communities. Connect directly with food donors in your area.
           </p>
           {/* Button Group */}
           <div className="flex flex-col gap-4 w-full">
