@@ -107,7 +107,7 @@ function RoleSelection() {
                 <span className="truncate">Continue</span>
               </button>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Don't worry, you can change this setting later.{' '}
+                {/* Don't worry, you can change this setting later.{' '} */}
                 {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
                 <a className="text-primary font-semibold hover:underline" href="#">Learn more about roles</a>
               </p>
