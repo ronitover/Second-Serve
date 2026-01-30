@@ -2,18 +2,10 @@ import { useState } from 'react';
 import '../App.css';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-<<<<<<< HEAD
-
-
-function NgoRegistration({ onBack, onNext, onGoToLogin }) {
-  const navigate = useNavigate();
-
-=======
 import { isValidPhone, normalizePhoneInput, PHONE_ERROR_MESSAGE, PHONE_LENGTH } from '../utils/phoneValidation';
 
 function NgoRegistration({ onBack, onNext, onGoToLogin }) {
   const navigate = useNavigate();
->>>>>>> 6d35358bf19751926f32e273de1bb5550eefde8c
   const [formData, setFormData] = useState({
     businessName: '',
     registrationId: '',
@@ -37,49 +29,6 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
     }
   };
 
-<<<<<<< HEAD
-  const isValidPhone = (phone) => /^\d{10}$/.test((phone || '').trim());
-
-  const handleSubmit = async (e) => {
-  e.preventDefault();
-
-  if (!isValidPhone(formData.phone)) {
-    setPhoneError('Enter a valid 10-digit mobile number');
-    return;
-  }
-  setPhoneError('');
-
-  try {
-    // 🔥 Map frontend fields → backend expected fields
-    const payload = {
-      ngo_name: formData.businessName,
-      ngo_reg_id: formData.registrationId,
-      phone: formData.phone,
-      email: formData.email,
-      pass: formData.password,
-      address: formData.address,
-      opening_time: formData.openingTime,
-      closing_time: formData.closingTime
-    };
-
-    const res = await axios.post(
-      'http://localhost:5000/api/ngo/register',
-      payload
-    );
-
-    // 🔐 Save JWT (AUTO LOGIN)
-    localStorage.setItem('ngoToken', res.data.token);
-
-    // 👉 Move to volunteer step
-    navigate('/ngo/volunteers');
-
-  } catch (error) {
-    console.error(error);
-    alert(error.response?.data?.message || 'NGO registration failed');
-  }
-};
-
-=======
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isValidPhone(formData.phone)) {
@@ -112,7 +61,6 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
       alert(error.response?.data?.message || 'NGO registration failed');
     }
   };
->>>>>>> 6d35358bf19751926f32e273de1bb5550eefde8c
 
   const handleLogin = () => {
     if (onGoToLogin) {
