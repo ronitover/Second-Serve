@@ -1,9 +1,12 @@
 import express from 'express';
-import { register, login } from '../controllers/auth.controller.js';
+import { login, ngoLogin } from '../controllers/auth.controller.js';
 
 const router = express.Router();
 
-router.post('/register', register);
+// Donor login
 router.post('/login', login);
+
+// NGO login
+router.post('/ngo/login', ngoLogin);
 
 export default router;
