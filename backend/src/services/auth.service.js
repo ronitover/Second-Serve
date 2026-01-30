@@ -53,10 +53,11 @@ export const ngoLoginService = async (email, password) => {
   }
 
   const token = generateToken({
-    ngo_id: ngo.id,
-    email: ngo.email,
-    role: 'ngo'
-  });
+  ngo_reg_id: ngo.ngo_reg_id, 
+  role: 'ngo'
+});
+
+
 
   // Remove password before sending
   delete ngo.pass;

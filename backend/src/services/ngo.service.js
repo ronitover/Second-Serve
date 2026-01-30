@@ -1,6 +1,6 @@
-import supabase from '../config/supabaseClient.js';
+import { generateToken } from '../utils/jwt.js';
 import { hashPassword } from '../utils/hashPassword.js';
-
+import supabase from '../config/supabaseClient.js';
 export const registerNgoService = async (data) => {
   const {
     ngo_name,
@@ -32,5 +32,12 @@ export const registerNgoService = async (data) => {
 
   if (error) throw error;
 
-  return ngo;
+  // 🔥 AUTO LOGIN AFTER REGISTER
+  const token = generateToken({
+    ngo_reg_id: ngo.ngo_reg_id,
+    role: 'ngo'
+  });
+
+  delete ngo.pass;
+  return { ngo, token };
 };

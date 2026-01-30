@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import '../App.css';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+
 
 function NgoRegistration({ onBack, onNext, onGoToLogin }) {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     businessName: '',
     registrationId: '',
@@ -28,18 +33,45 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
 
   const isValidPhone = (phone) => /^\d{10}$/.test((phone || '').trim());
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!isValidPhone(formData.phone)) {
-      setPhoneError('Enter a valid 10-digit mobile number');
-      return;
-    }
-    setPhoneError('');
-    console.log('Form submitted:', formData);
-    if (onNext) {
-      onNext(formData);
-    }
-  };
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (!isValidPhone(formData.phone)) {
+    setPhoneError('Enter a valid 10-digit mobile number');
+    return;
+  }
+  setPhoneError('');
+
+  try {
+    // 🔥 Map frontend fields → backend expected fields
+    const payload = {
+      ngo_name: formData.businessName,
+      ngo_reg_id: formData.registrationId,
+      phone: formData.phone,
+      email: formData.email,
+      pass: formData.password,
+      address: formData.address,
+      opening_time: formData.openingTime,
+      closing_time: formData.closingTime
+    };
+
+    const res = await axios.post(
+      'http://localhost:5000/api/ngo/register',
+      payload
+    );
+
+    // 🔐 Save JWT (AUTO LOGIN)
+    localStorage.setItem('ngoToken', res.data.token);
+
+    // 👉 Move to volunteer step
+    navigate('/ngo/volunteers');
+
+  } catch (error) {
+    console.error(error);
+    alert(error.response?.data?.message || 'NGO registration failed');
+  }
+};
+
 
   const handleLogin = () => {
     if (onGoToLogin) {
