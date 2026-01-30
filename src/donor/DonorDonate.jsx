@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
+import { loadGoogleMapsScript } from '../utils/loadGoogleMaps';
+
+const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 function DonorDonate({ onBack, onSearchStart, onLogout }) {
   const [form, setForm] = useState({
@@ -12,7 +15,19 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
     quantity: '',
     storage: '',
     allergens: 'None',
+    pickupAddress: '',
+    pickupLat: null,
+    pickupLng: null,
   });
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const [googleMapsReady, setGoogleMapsReady] = useState(false);
+  const addressInputRef = useRef(null);
+  const autocompleteRef = useRef(null);
+  const mapContainerRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const markerRef = useRef(null);
+  const geocodeTimerRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -21,6 +36,201 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
 
   const handleRadioChange = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Load Google Maps script on mount (for Places Autocomplete + Geocoding)
+  useEffect(() => {
+    if (!GOOGLE_API_KEY) return;
+    loadGoogleMapsScript()
+      .then(() => setGoogleMapsReady(true))
+      .catch(() => setLocationError('Google Maps could not be loaded.'));
+  }, []);
+
+  // Geocode an address to lat/lng (fallback when Places returns no geometry)
+  const geocodeAddress = async (address) => {
+    if (!GOOGLE_API_KEY) return null;
+    try {
+      const res = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${GOOGLE_API_KEY}`
+      );
+      const data = await res.json();
+      if (data.status === 'OK' && data.results?.[0]?.geometry?.location) {
+        const loc = data.results[0].geometry.location;
+        return { lat: loc.lat, lng: loc.lng };
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    return null;
+  };
+
+  // Attach Places Autocomplete to address input when script is ready
+  useEffect(() => {
+    if (!googleMapsReady || !addressInputRef.current || !window.google?.maps?.places) return;
+    if (autocompleteRef.current) return; // already attached
+    const autocomplete = new window.google.maps.places.Autocomplete(addressInputRef.current, {
+      types: ['address'],
+      fields: ['formatted_address', 'geometry'],
+    });
+    autocomplete.addListener('place_changed', async () => {
+      const place = autocomplete.getPlace();
+      const address = place?.formatted_address;
+      if (!address) return;
+
+      let lat = null;
+      let lng = null;
+      if (place?.geometry?.location) {
+        lat = place.geometry.location.lat();
+        lng = place.geometry.location.lng();
+      } else {
+        // Many suggestions don't include geometry – geocode the address so map always updates
+        const coords = await geocodeAddress(address);
+        if (coords) {
+          lat = coords.lat;
+          lng = coords.lng;
+        }
+      }
+
+      if (lat != null && lng != null) {
+        setForm((prev) => ({
+          ...prev,
+          pickupAddress: address,
+          pickupLat: lat,
+          pickupLng: lng,
+        }));
+        setLocationError('');
+      } else {
+        setForm((prev) => ({ ...prev, pickupAddress: address }));
+        setLocationError('Could not get coordinates for this address.');
+      }
+    });
+    autocompleteRef.current = autocomplete;
+  }, [googleMapsReady]);
+
+  // Auto-detect location as user types (debounced geocoding for closest match)
+  useEffect(() => {
+    if (!GOOGLE_API_KEY || !form.pickupAddress || form.pickupAddress.length < 3) {
+      if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
+      return;
+    }
+
+    if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
+
+    geocodeTimerRef.current = setTimeout(async () => {
+      try {
+        const coords = await geocodeAddress(form.pickupAddress);
+        if (coords) {
+          setForm((prev) => ({
+            ...prev,
+            pickupLat: coords.lat,
+            pickupLng: coords.lng,
+          }));
+          setLocationError('');
+        }
+      } catch (e) {
+        // Silently ignore - user might still be typing
+      }
+    }, 800);
+
+    return () => {
+      if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
+    };
+  }, [form.pickupAddress]);
+
+  // Create or update map + marker when we have coordinates and Google is ready
+  useEffect(() => {
+    const lat = form.pickupLat;
+    const lng = form.pickupLng;
+    if (!googleMapsReady || !mapContainerRef.current || lat == null || lng == null || !window.google?.maps) return;
+
+    const position = { lat: Number(lat), lng: Number(lng) };
+
+    if (!mapInstanceRef.current) {
+      const map = new window.google.maps.Map(mapContainerRef.current, {
+        center: position,
+        zoom: 16,
+        mapTypeControl: true,
+        streetViewControl: false,
+        fullscreenControl: true,
+        zoomControl: true,
+      });
+      const marker = new window.google.maps.Marker({
+        position,
+        map,
+        title: 'Pickup location',
+      });
+      mapInstanceRef.current = map;
+      markerRef.current = marker;
+    } else {
+      mapInstanceRef.current.setCenter(position);
+      mapInstanceRef.current.setZoom(16);
+      if (markerRef.current) {
+        markerRef.current.setPosition(position);
+      }
+    }
+  }, [googleMapsReady, form.pickupLat, form.pickupLng]);
+
+  const handleDetectLocation = () => {
+    setLocationError('');
+    setLocationLoading(true);
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by your browser.');
+      setLocationLoading(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        if (!GOOGLE_API_KEY) {
+          setForm((prev) => ({
+            ...prev,
+            pickupAddress: `Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`,
+            pickupLat: latitude,
+            pickupLng: longitude,
+          }));
+          setLocationLoading(false);
+          return;
+        }
+        try {
+          const res = await fetch(
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_API_KEY}`
+          );
+          const data = await res.json();
+          if (data.status === 'OK' && data.results?.[0]) {
+            const addr = data.results[0].formatted_address;
+            const loc = data.results[0].geometry?.location;
+            setForm((prev) => ({
+              ...prev,
+              pickupAddress: addr,
+              pickupLat: loc?.lat ?? latitude,
+              pickupLng: loc?.lng ?? longitude,
+            }));
+            setLocationError('');
+          } else {
+            setForm((prev) => ({
+              ...prev,
+              pickupAddress: `Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`,
+              pickupLat: latitude,
+              pickupLng: longitude,
+            }));
+          }
+        } catch (err) {
+          setLocationError('Could not get address for your location.');
+          setForm((prev) => ({
+            ...prev,
+            pickupAddress: `Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`,
+            pickupLat: latitude,
+            pickupLng: longitude,
+          }));
+        }
+        setLocationLoading(false);
+      },
+      () => {
+        setLocationError('Could not detect your location. Check permissions or enter address below.');
+        setLocationLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
   };
 
   // Time Cooked: 24h "HH:mm" ↔ 12h hour (1-12), minute, AM/PM
@@ -69,7 +279,13 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
     const allergensArray = form.allergens && form.allergens.trim()
       ? form.allergens.split(',').map((s) => s.trim()).filter(Boolean)
       : ['None'];
-    const payload = { ...form, allergens: allergensArray };
+    const payload = {
+      ...form,
+      allergens: allergensArray,
+      pickupAddress: form.pickupAddress || undefined,
+      pickupLat: form.pickupLat ?? undefined,
+      pickupLng: form.pickupLng ?? undefined,
+    };
     console.log('Donation submitted:', payload);
     if (onSearchStart) {
       onSearchStart(payload);
@@ -255,31 +471,75 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
 
                   {/* Location Section */}
                   <div className="pt-4">
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                       <p className="text-[#131613] dark:text-zinc-200 text-base font-bold leading-normal">Pickup Location</p>
-                      <span className="flex items-center gap-1 text-primary text-sm font-bold">
-                        <span className="material-symbols-outlined text-base">location_on</span>
-                        Auto-detected
-                      </span>
+                      <button
+                        type="button"
+                        onClick={handleDetectLocation}
+                        disabled={locationLoading}
+                        className="flex items-center gap-1.5 text-primary text-sm font-bold hover:underline disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        <span className="material-symbols-outlined text-base">
+                          {locationLoading ? 'hourglass_top' : 'my_location'}
+                        </span>
+                        {locationLoading ? 'Detecting…' : 'Use current location'}
+                      </button>
                     </div>
-                    <div className="relative w-full h-[300px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-100" data-location="New York City">
-                      <div
-                        className="absolute inset-0 bg-cover bg-center opacity-80"
-                        data-alt="Simplified city map for pickup location"
-                        style={{
-                          backgroundImage:
-                            "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDXV_B2PBUVXV1T9tiRBK-ZPE9s7bmX072GVuY95tsn5TDroVaJ6oihz7WiPHyKpygQCHzlNeZdCFt8tVUktiFGzxlzVYBv8FQZdX8Su7K7bXWj0o4H7v8D2Ft_Y69nkXt0MdJzluVmhj_rayOmrbtTBq8D0h2kNXLrsXhtxe7HotbzrE3iy0EPqJo-9TSXtLCU2S-4ZS6FPttcLZ-t15QUTfkPUgx1OASpqidXw0fXYi7X9NcCTCITL_ZfwooO25FMeugxZRSGFBMm')",
-                        }}
-                      ></div>
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="bg-primary text-white p-3 rounded-full shadow-lg">
-                          <span className="material-symbols-outlined text-3xl">location_on</span>
+                    {!GOOGLE_API_KEY && (
+                      <p className="text-amber-600 dark:text-amber-400 text-sm mb-2">
+                        Add VITE_GOOGLE_MAPS_API_KEY to .env for address search and reverse geocoding.
+                      </p>
+                    )}
+                    <label className="block mb-2">
+                      <span className="text-[#131613] dark:text-zinc-200 text-sm font-medium">Or search address</span>
+                    </label>
+                    <input
+                      ref={addressInputRef}
+                      type="text"
+                      value={form.pickupAddress}
+                      onChange={(e) => setForm((prev) => ({ ...prev, pickupAddress: e.target.value }))}
+                      placeholder="Type address or choose from suggestions…"
+                      className="form-input flex w-full min-w-0 rounded-xl text-[#131613] dark:text-white border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 placeholder:text-zinc-400 px-4 text-base font-normal focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      disabled={!googleMapsReady && !!GOOGLE_API_KEY}
+                    />
+                    {locationError && (
+                      <p className="text-red-500 dark:text-red-400 text-sm mt-2">{locationError}</p>
+                    )}
+
+                    {/* Map visualization + address text */}
+                    <div className="mt-4 relative w-full rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800">
+                      {locationLoading && (
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/90 dark:bg-zinc-900/90">
+                          <span className="material-symbols-outlined text-primary text-4xl animate-pulse">my_location</span>
+                          <p className="text-[#131613] dark:text-zinc-200 font-medium mt-2">Detecting your location…</p>
+                          <p className="text-zinc-500 dark:text-zinc-400 text-sm">Allow browser location access</p>
                         </div>
-                      </div>
-                      <div className="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-zinc-900/95 p-3 rounded-lg shadow-md border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-                        <p className="text-sm font-medium">123 Culinary Ave, Midtown Kitchen</p>
-                        <button className="text-primary text-xs font-bold underline">Adjust Location</button>
-                      </div>
+                      )}
+                      {form.pickupLat != null && form.pickupLng != null && googleMapsReady ? (
+                        <>
+                          <div
+                            ref={mapContainerRef}
+                            className="w-full h-[320px] min-h-[280px]"
+                            aria-label="Pickup location map"
+                          />
+                          <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/85 to-transparent pointer-events-none">
+                            <div className="flex items-start gap-2 text-white">
+                              <span className="material-symbols-outlined text-primary shrink-0 mt-0.5">location_on</span>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-medium leading-snug drop-shadow-md">{form.pickupAddress}</p>
+                                <p className="text-xs text-white/80 mt-0.5">
+                                  {form.pickupLat.toFixed(5)}, {form.pickupLng.toFixed(5)}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      ) : !locationLoading && (
+                        <div className="w-full h-[280px] flex flex-col items-center justify-center text-zinc-500 dark:text-zinc-400 p-6">
+                          <span className="material-symbols-outlined text-4xl mb-2">map</span>
+                          <p className="text-sm font-medium text-center">Use current location or search an address to see the map</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

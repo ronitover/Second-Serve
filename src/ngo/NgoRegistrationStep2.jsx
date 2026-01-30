@@ -1,14 +1,20 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 import '../App.css';
+import { getApiUrl } from '../config/api';
 import { isValidPhone, normalizePhoneInput, PHONE_ERROR_MESSAGE, PHONE_LENGTH } from '../utils/phoneValidation';
 
 const VOLUNTEER_COUNT_OPTIONS = [1, 2, 3, 4, 5, 6];
 
 function NgoRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
+  const navigate = useNavigate();
   const [numberOfVolunteers, setNumberOfVolunteers] = useState(1);
   const [volunteers, setVolunteers] = useState([
     { name: '', number: '' }
   ]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const count = Math.max(1, Math.min(6, Number(numberOfVolunteers) || 1));
@@ -35,13 +41,30 @@ function NgoRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
     (v) => v.name.trim() !== '' && v.number.trim() !== '' && isValidPhone(v.number)
   );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isVolunteerDetailsComplete) return;
-    const payload = { numberOfVolunteers, volunteers };
-    console.log('Step 2 form submitted:', payload);
-    if (onSubmit) {
-      onSubmit(payload);
+    setError('');
+    setLoading(true);
+    const token = localStorage.getItem('ngoToken');
+    if (!token) {
+      setError('Session expired. Please complete Step 1 again.');
+      setLoading(false);
+      return;
+    }
+    try {
+      await axios.post(
+        getApiUrl('/api/ngo/volunteers'),
+        { volunteers: volunteers.map(v => ({ name: v.name, phone: v.number })) },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (onSubmit) onSubmit({ numberOfVolunteers, volunteers });
+      navigate('/ngo/login');
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Failed to add volunteers';
+      setError(msg);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -157,18 +180,21 @@ function NgoRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
                   </div>
                 ))}
               </div>
+              {error && (
+                <p className="text-red-500 text-sm font-medium">{error}</p>
+              )}
               {/* Create Account & Back */}
               <div className="flex flex-col gap-4 mt-4">
                 <button
                   type="submit"
-                  disabled={!isVolunteerDetailsComplete}
+                  disabled={!isVolunteerDetailsComplete || loading}
                   className={`flex w-full items-center justify-center rounded-full h-14 text-lg font-bold leading-normal tracking-[0.015em] transition-all ${
-                    isVolunteerDetailsComplete
+                    isVolunteerDetailsComplete && !loading
                       ? 'bg-ngo-blue text-white shadow-lg shadow-ngo-blue/20 hover:bg-ngo-blue/90 cursor-pointer'
                       : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  Create Account
+                  {loading ? 'Saving…' : 'Create Account'}
                 </button>
                 <button
                   className="flex w-full items-center justify-center rounded-full h-14 bg-transparent text-[#131613] dark:text-white text-base font-semibold leading-normal hover:bg-background-light dark:hover:bg-[#2a352b] transition-all"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import '../App.css';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { getApiUrl } from '../config/api';
 import { isValidPhone, normalizePhoneInput, PHONE_ERROR_MESSAGE, PHONE_LENGTH } from '../utils/phoneValidation';
 
 function NgoRegistration({ onBack, onNext, onGoToLogin }) {
@@ -50,12 +51,12 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
       };
 
       const res = await axios.post(
-        'http://localhost:5000/api/ngo/register',
+        getApiUrl('/api/ngo/register'),
         payload
       );
 
       localStorage.setItem('ngoToken', res.data.token);
-      navigate('/ngo/volunteers');
+      navigate('/ngo/register/step2');
     } catch (error) {
       console.error(error);
       alert(error.response?.data?.message || 'NGO registration failed');

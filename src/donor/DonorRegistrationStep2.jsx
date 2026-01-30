@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useNavigate, useLocation } from 'react-router-dom';
 import '../App.css';
+import { getApiUrl } from '../config/api';
 
 function DonorRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const step1 = location.state?.step1;
   const [formData, setFormData] = useState({
     foodLicenseNumber: '',
     licenseType: '',
     expiryDate: '',
     safetyDeclaration: false
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!step1) {
+      navigate('/donor/register', { replace: true });
+    }
+  }, [step1, navigate]);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -17,11 +31,31 @@ function DonorRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Step 2 form submitted:', formData);
-    if (onSubmit) {
-      onSubmit(formData);
+    if (!step1) {
+      setError('Session expired. Please complete Step 1 again.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      const payload = {
+        name: step1.businessName,
+        phno: step1.phone,
+        email: step1.email,
+        pass: step1.password,
+        add: step1.address,
+        closeat: step1.closingTime
+      };
+      await axios.post(getApiUrl('/api/donor/register'), payload);
+      if (onSubmit) onSubmit({ ...step1, ...formData });
+      navigate('/donor/login');
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Registration failed';
+      setError(msg);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -163,13 +197,17 @@ function DonorRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
                   </div>
                 </label>
               </div>
+              {error && (
+                <p className="text-red-500 text-sm font-medium">{error}</p>
+              )}
               {/* Action Buttons */}
               <div className="flex flex-col gap-4 mt-4">
                 <button 
-                  className="flex w-full items-center justify-center rounded-full h-14 bg-primary text-white text-lg font-bold leading-normal tracking-[0.015em] shadow-lg shadow-primary/20 hover:bg-[#286a2b] transition-all" 
+                  className="flex w-full items-center justify-center rounded-full h-14 bg-primary text-white text-lg font-bold leading-normal tracking-[0.015em] shadow-lg shadow-primary/20 hover:bg-[#286a2b] transition-all disabled:opacity-70 disabled:cursor-not-allowed" 
                   type="submit"
+                  disabled={loading}
                 >
-                  Create Account
+                  {loading ? 'Creating account…' : 'Create Account'}
                 </button>
                 <button 
                   className="flex w-full items-center justify-center rounded-full h-14 bg-transparent text-[#131613] dark:text-white text-base font-semibold leading-normal hover:bg-background-light dark:hover:bg-[#2a352b] transition-all" 

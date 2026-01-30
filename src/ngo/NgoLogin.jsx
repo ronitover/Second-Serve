@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import axios from 'axios';
 import '../App.css';
+import { getApiUrl } from '../config/api';
 
 function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
   const [formData, setFormData] = useState({
@@ -7,6 +9,8 @@ function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
     password: ''
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -14,14 +18,28 @@ function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
+    setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Login form submitted:', formData);
-    // In a real app, you'd validate credentials here.
-    if (onLoginSuccess) {
-      onLoginSuccess();
+    setError('');
+    setLoading(true);
+    try {
+      const res = await axios.post(getApiUrl('/api/auth/ngo/login'), {
+        email: formData.email,
+        pass: formData.password
+      });
+      if (res.data?.token) {
+        localStorage.setItem('ngoToken', res.data.token);
+        if (res.data.ngo) localStorage.setItem('ngo', JSON.stringify(res.data.ngo));
+      }
+      if (onLoginSuccess) onLoginSuccess();
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Login failed';
+      setError(msg);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -116,12 +134,16 @@ function NgoLogin({ onBack, onSignUp, onLoginSuccess }) {
                   </button>
                 </div>
               </div>
+              {error && (
+                <p className="text-red-500 text-sm font-medium">{error}</p>
+              )}
               {/* Login Button */}
               <button 
-                className="w-full flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-14 px-5 bg-ngo-blue text-white text-base font-bold leading-normal tracking-[0.015em] hover:opacity-90 transition-opacity" 
+                className="w-full flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-14 px-5 bg-ngo-blue text-white text-base font-bold leading-normal tracking-[0.015em] hover:opacity-90 transition-opacity disabled:opacity-70 disabled:cursor-not-allowed" 
                 type="submit"
+                disabled={loading}
               >
-                <span className="truncate">Login to Dashboard</span>
+                <span className="truncate">{loading ? 'Signing in…' : 'Login to Dashboard'}</span>
               </button>
             </form>
             {/* Signup Prompt */}

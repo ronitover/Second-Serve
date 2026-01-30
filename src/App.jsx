@@ -51,8 +51,7 @@ function App() {
         <DonorRegistration
           onBack={() => navigate('/donor/auth')}
           onNext={(formData) => {
-            console.log('Registration Step 1 completed:', formData);
-            navigate('/donor/register/step2');
+            navigate('/donor/register/step2', { state: { step1: formData } });
           }}
           onGoToLogin={() => navigate('/donor/login')}
         />
