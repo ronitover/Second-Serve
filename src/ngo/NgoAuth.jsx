@@ -35,11 +35,11 @@ function NgoAuth({ onBack, onCreateAccount, onLogin }) {
               <span>Back</span>
             </button>
           )}
-          <div className="flex items-center gap-3 text-ngo-blue">
-          <div className="size-8 flex items-center justify-center bg-ngo-blue/10 rounded-lg">
-            <span className="material-symbols-outlined text-ngo-blue" style={{fontVariationSettings: "'FILL' 1"}}>eco</span>
-          </div>
-          <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
+          <div className="flex items-center gap-3 text-primary">
+            <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+              <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+            </div>
+            <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
           </div>
         </div>
         <button className="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-gray-100 dark:bg-gray-800 text-[#131613] dark:text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">

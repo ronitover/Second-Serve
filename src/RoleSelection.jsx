@@ -23,20 +23,16 @@ function RoleSelection() {
       <div className="layout-container flex h-full grow flex-col">
         <div className="px-4 md:px-40 flex justify-center py-5">
           <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
-            <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-[#e5e7eb] dark:border-[#2a3a2b] px-4 md:px-10 py-3">
-              <div className="flex items-center gap-4 text-primary">
-                <div className="size-6">
-                  <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                    <g clipPath="url(#clip0_6_535)">
-                      <path clipRule="evenodd" d="M47.2426 24L24 47.2426L0.757355 24L24 0.757355L47.2426 24ZM12.2426 21H35.7574L24 9.24264L12.2426 21Z" fill="currentColor" fillRule="evenodd"></path>
-                    </g>
-                    <defs>
-                      <clipPath id="clip0_6_535"><rect fill="white" height="48" width="48"></rect></clipPath>
-                    </defs>
-                  </svg>
+            <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark px-6 md:px-10 py-3 z-10">
+              <div className="flex items-center gap-3 text-primary">
+                <div className="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                  <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
                 </div>
-                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">SecondServe</h2>
+                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] font-display">SecondServe</h2>
               </div>
+              <button type="button" className="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-gray-100 dark:bg-gray-800 text-[#131613] dark:text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                <span className="truncate">Help</span>
+              </button>
             </header>
           </div>
         </div>

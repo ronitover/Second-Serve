@@ -14,10 +14,10 @@ const VOLUNTEERS = [
 
 // Placeholder recent donations – replace with real data when wired to backend
 const RECENT_DONATIONS = [
-  { id: 1, donor: 'Spice Trail Caterers', item: 'Dal, rice, roti', quantity: '80 plates', date: '30 Jan 2026', status: 'In Transit' },
-  { id: 2, donor: 'Taj Palace Restaurant', item: 'Biryani, raita', quantity: '45 plates', date: '27 Jan 2026', status: 'Completed' },
-  { id: 3, donor: 'Sagar Ratna', item: 'South Indian thali', quantity: '60 plates', date: '26 Jan 2026', status: 'Completed' },
-  { id: 4, donor: 'Haldiram\'s', item: 'Packaged snacks, sweets', quantity: '25 plates', date: '25 Jan 2026', status: 'Completed' },
+  { id: 1, donor: 'Spice Trail Caterers', item: 'Dal, rice, roti', quantity: '80 plates', date: '2026/01/30', status: 'In Transit' },
+  { id: 2, donor: 'Taj Palace Restaurant', item: 'Biryani, raita', quantity: '45 plates', date: '2026/01/27', status: 'Completed' },
+  { id: 3, donor: 'Sagar Ratna', item: 'South Indian thali', quantity: '60 plates', date: '2026/01/26', status: 'Completed' },
+  { id: 4, donor: 'Haldiram\'s', item: 'Packaged snacks, sweets', quantity: '25 plates', date: '2026/01/25', status: 'Completed' },
 ];
 
 // Donation details shape – matches donor form fields (DonorDonate.jsx). Replace with API data when wired.

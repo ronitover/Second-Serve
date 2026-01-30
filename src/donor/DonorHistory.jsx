@@ -3,15 +3,15 @@ import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
 
-// Placeholder history data – Indian NGOs, dates in January 2026
+// Placeholder history data – Indian NGOs, dates in January 2026 (yyyy/mm/dd)
 const PAST_CONTRIBUTIONS = [
-  { id: 1, date: '30 Jan 2026', ngoName: 'Akshaya Patra Foundation', foodType: 'Dal, rice, roti (meals)', quantity: '80 plates', status: 'Delivered' },
-  { id: 2, date: '27 Jan 2026', ngoName: 'Robin Hood Army', foodType: 'Prepared meals (thali)', quantity: '45 plates', status: 'Delivered' },
-  { id: 3, date: '24 Jan 2026', ngoName: 'Feeding India', foodType: 'Biryani, raita', quantity: '60 plates', status: 'Delivered' },
-  { id: 4, date: '20 Jan 2026', ngoName: 'No Food Waste', foodType: 'South Indian meals', quantity: '55 plates', status: 'Delivered' },
-  { id: 5, date: '15 Jan 2026', ngoName: 'Akshaya Patra Foundation', foodType: 'Pulao, chole, salad', quantity: '70 plates', status: 'Delivered' },
-  { id: 6, date: '10 Jan 2026', ngoName: 'Annapurna Trust', foodType: 'Idli, sambar, chutney', quantity: '90 plates', status: 'Delivered' },
-  { id: 7, date: '5 Jan 2026', ngoName: 'Robin Hood Army', foodType: 'Paratha, curd, pickle', quantity: '50 plates', status: 'Delivered' },
+  { id: 1, date: '2026/01/30', ngoName: 'Akshaya Patra Foundation', foodType: 'Dal, rice, roti (meals)', quantity: '80 plates', status: 'Delivered' },
+  { id: 2, date: '2026/01/27', ngoName: 'Robin Hood Army', foodType: 'Prepared meals (thali)', quantity: '45 plates', status: 'Delivered' },
+  { id: 3, date: '2026/01/24', ngoName: 'Feeding India', foodType: 'Biryani, raita', quantity: '60 plates', status: 'Delivered' },
+  { id: 4, date: '2026/01/20', ngoName: 'No Food Waste', foodType: 'South Indian meals', quantity: '55 plates', status: 'Delivered' },
+  { id: 5, date: '2026/01/15', ngoName: 'Akshaya Patra Foundation', foodType: 'Pulao, chole, salad', quantity: '70 plates', status: 'Delivered' },
+  { id: 6, date: '2026/01/10', ngoName: 'Annapurna Trust', foodType: 'Idli, sambar, chutney', quantity: '90 plates', status: 'Delivered' },
+  { id: 7, date: '2026/01/05', ngoName: 'Robin Hood Army', foodType: 'Paratha, curd, pickle', quantity: '50 plates', status: 'Delivered' },
 ];
 
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
