@@ -11,32 +11,8 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
     expiryWindow: '',
     quantity: '',
     storage: '',
-    allergens: [],
+    allergens: 'None',
   });
-
-  // Allergens applicable in India (FSSAI / common); "None" = no allergens
-  const ALLERGEN_OPTIONS = ['None', 'Dairy', 'Peanuts', 'Tree Nuts', 'Gluten', 'Eggs', 'Soy', 'Fish', 'Shellfish', 'Mustard', 'Sesame'];
-
-  const toggleAllergen = (label) => {
-    if (label === 'None') {
-      setForm((prev) => ({ ...prev, allergens: [] }));
-      return;
-    }
-    setForm((prev) => {
-      const current = prev.allergens || [];
-      const has = current.includes(label);
-      const next = has
-        ? current.filter((a) => a !== label)
-        : [...current.filter((a) => a !== 'None'), label];
-      return { ...prev, allergens: next };
-    });
-  };
-
-  const isAllergenSelected = (label) => {
-    const list = form.allergens || [];
-    if (label === 'None') return list.length === 0;
-    return list.includes(label);
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -89,9 +65,14 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!isFormComplete) return;
-    console.log('Donation submitted:', form);
+    // Normalize allergens: string (comma-separated) → array for downstream (e.g. NGO display)
+    const allergensArray = form.allergens && form.allergens.trim()
+      ? form.allergens.split(',').map((s) => s.trim()).filter(Boolean)
+      : ['None'];
+    const payload = { ...form, allergens: allergensArray };
+    console.log('Donation submitted:', payload);
     if (onSearchStart) {
-      onSearchStart(form);
+      onSearchStart(payload);
     }
   };
 
@@ -251,9 +232,9 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
                             checked={form.storage === 'hot'}
                             onChange={() => handleRadioChange('storage', 'hot')}
                           />
-                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-primary peer-checked:bg-primary/5 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-primary transition-all">
+                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-orange-500 peer-checked:bg-orange-50 dark:peer-checked:bg-orange-500/10 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-orange-600 dark:peer-checked:text-orange-400 transition-all">
                             <span className="material-symbols-outlined">mode_heat</span>
-                            <span className="font-bold">Hot Storage</span>
+                            <span className="font-bold">Requires Heating</span>
                           </div>
                         </label>
                         <label className="flex-1">
@@ -274,28 +255,19 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
                     </div>
                   </div>
 
-                  {/* Row 4: Allergens (Chips) – India-relevant, optional */}
+                  {/* Row 4: Allergens – optional text, comma-separated, default None */}
                   <div>
-                    <p className="text-[#131613] dark:text-zinc-200 text-base font-medium leading-normal pb-3">Allergens Presence</p>
-                    <div className="flex flex-wrap gap-2">
-                      {ALLERGEN_OPTIONS.map((label) => {
-                        const selected = isAllergenSelected(label);
-                        return (
-                          <button
-                            key={label}
-                            type="button"
-                            onClick={() => toggleAllergen(label)}
-                            className={`px-5 py-2 rounded-full border text-sm font-medium transition-colors ${
-                              selected
-                                ? 'border-primary bg-primary/10 text-primary'
-                                : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <p className="text-[#131613] dark:text-zinc-200 text-base font-medium leading-normal pb-3">
+                      Allergens Presence <span className="text-zinc-500 dark:text-zinc-400 font-normal">(optional)</span>
+                    </p>
+                    <input
+                      type="text"
+                      name="allergens"
+                      value={form.allergens}
+                      onChange={handleChange}
+                      placeholder="e.g. None, or Dairy, Peanuts, Gluten"
+                      className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-[#131613] dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    />
                   </div>
 
                   {/* Location Section */}

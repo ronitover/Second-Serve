@@ -110,7 +110,7 @@ function NgoDonate({ onBack, onSearchStart, onLogout }) {
                           value={form.foodName}
                           onChange={handleChange}
                           className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#131613] dark:text-white focus:outline-0 focus:ring-2 focus:ring-ngo-blue/20 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 placeholder:text-zinc-400 p-[15px] text-base font-normal leading-normal"
-                          placeholder="e.g., Vegetable Biryani or Penne Pasta"
+                          placeholder="e.g., Vegetable Biryani, Penne Pasta"
                         />
                       </label>
                     </div>
@@ -226,9 +226,9 @@ function NgoDonate({ onBack, onSearchStart, onLogout }) {
                             checked={form.storage === 'hot'}
                             onChange={() => handleRadioChange('storage', 'hot')}
                           />
-                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-ngo-blue peer-checked:bg-ngo-blue/5 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-ngo-blue transition-all">
+                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-orange-500 peer-checked:bg-orange-50 dark:peer-checked:bg-orange-500/10 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-orange-600 dark:peer-checked:text-orange-400 transition-all">
                             <span className="material-symbols-outlined">mode_heat</span>
-                            <span className="font-bold">Hot Storage</span>
+                            <span className="font-bold">Requires Heating</span>
                           </div>
                         </label>
                         <label className="flex-1">

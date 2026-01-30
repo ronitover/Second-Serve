@@ -180,7 +180,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
         {/* Donation Review Modal – dimmed backdrop, data from donor donation details */}
         {showReviewModal && (() => {
           const d = PLACEHOLDER_DONATION_FOR_REVIEW;
-          const storageLabel = d.storage === 'hot' ? 'Hot Storage' : 'Cold Storage';
+          const storageLabel = d.storage === 'hot' ? 'Requires Heating' : 'Cold Storage';
           const storageHint = d.storage === 'cold' ? 'Keep at 4°C' : null;
           const quantityPlates = d.quantity ? `${d.quantity} Plates` : '—';
           const allergensText = Array.isArray(d.allergens) && d.allergens.length > 0 ? d.allergens.join(', ') : 'None listed';
