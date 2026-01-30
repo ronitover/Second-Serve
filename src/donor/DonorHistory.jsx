@@ -47,7 +47,7 @@ function DonorHistory({ onLogout, onBack }) {
             </div>
 
             {/* Stats cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 md:mb-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 md:mb-10">
               <div className="bg-white dark:bg-[#1c2a1d] p-6 md:p-8 rounded-xl shadow-sm border border-primary/10 flex items-center gap-4 md:gap-6">
                 <div className="size-12 md:size-14 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-2xl md:text-3xl">restaurant</span>
@@ -55,15 +55,6 @@ function DonorHistory({ onLogout, onBack }) {
                 <div>
                   <p className="text-gray-500 dark:text-gray-400 text-xs md:text-sm font-medium uppercase tracking-wider">Total Meals Shared</p>
                   <p className="text-[#131613] dark:text-white text-2xl md:text-3xl font-bold mt-1">12,482</p>
-                </div>
-              </div>
-              <div className="bg-white dark:bg-[#1c2a1d] p-6 md:p-8 rounded-xl shadow-sm border border-primary/10 flex items-center gap-4 md:gap-6">
-                <div className="size-12 md:size-14 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-2xl md:text-3xl">co2</span>
-                </div>
-                <div>
-                  <p className="text-gray-500 dark:text-gray-400 text-xs md:text-sm font-medium uppercase tracking-wider">CO2 Saved (kg)</p>
-                  <p className="text-[#131613] dark:text-white text-2xl md:text-3xl font-bold mt-1">4,215</p>
                 </div>
               </div>
               <div className="bg-white dark:bg-[#1c2a1d] p-6 md:p-8 rounded-xl shadow-sm border border-primary/10 flex items-center gap-4 md:gap-6">

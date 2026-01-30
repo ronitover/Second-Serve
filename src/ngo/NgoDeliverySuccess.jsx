@@ -42,14 +42,10 @@ function NgoDeliverySuccess({ onBack, onDonateAgain, onViewHistory, onLogout }) 
               </div>
 
               {/* Impact Badge */}
-              <div className="mx-auto mb-10 bg-white dark:bg-background-dark/50 border border-ngo-blue/10 rounded-2xl p-6 flex items-center gap-6 shadow-sm">
-                <div className="flex flex-col items-center border-r border-ngo-blue/10 pr-6">
+              <div className="mx-auto mb-10 bg-white dark:bg-background-dark/50 border border-ngo-blue/10 rounded-2xl p-6 flex items-center justify-center shadow-sm">
+                <div className="flex flex-col items-center">
                   <span className="text-ngo-blue font-extrabold text-2xl">42</span>
                   <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Meals Saved</span>
-                </div>
-                <div className="flex flex-col items-center">
-                  <span className="text-ngo-blue font-extrabold text-2xl">~18 plates</span>
-                  <span className="text-xs font-bold uppercase tracking-widest text-gray-400">CO2 Reduced</span>
                 </div>
               </div>
 

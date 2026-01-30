@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../App.css';
 
 function NgoHeader({ onLogout, onLogoClick, onBack }) {
+  const navigate = useNavigate();
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showNotificationsDropdown, setShowNotificationsDropdown] = useState(false);
   const profileDropdownRef = useRef(null);
@@ -60,14 +62,13 @@ function NgoHeader({ onLogout, onLogoClick, onBack }) {
       </div>
       <div className="flex flex-1 justify-end gap-4 md:gap-8 items-center">
         <nav className="hidden md:flex items-center gap-9">
-          {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-          <a className="text-ngo-blue text-sm font-semibold leading-normal border-b-2 border-ngo-blue" href="#">
+          <button
+            type="button"
+            onClick={() => navigate('/ngo/dashboard')}
+            className="text-ngo-blue text-sm font-semibold leading-normal border-b-2 border-ngo-blue bg-transparent cursor-pointer hover:opacity-90"
+          >
             Dashboard
-          </a>
-          {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-          <a className="text-[#131613] dark:text-gray-300 text-sm font-medium leading-normal hover:text-ngo-blue transition-colors" href="#">
-            NGO Partners
-          </a>
+          </button>
         </nav>
         <div className="flex gap-2 md:gap-3">
           <div className="relative" ref={notificationsDropdownRef}>

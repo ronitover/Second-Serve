@@ -15,12 +15,9 @@ function DonorDashboard({ onStartDonation, onViewHistory, onLogout }) {
               {/* Welcome Header Section */}
               <div className="flex flex-col gap-2 pb-8">
                 <h1 className="text-[#131613] dark:text-white tracking-tight text-[36px] font-extrabold leading-tight">
-                  Welcome back, Grand Plaza Hotel
+                  Welcome back, Prince Caterers
                 </h1>
-                <div className="flex items-center gap-2 text-primary font-medium italic text-lg px-1">
-                  <span className="material-symbols-outlined text-primary/60">format_quote</span>
-                  <p>"Your surplus can feed someone today."</p>
-                </div>
+                <p className="text-primary font-medium italic text-lg px-1">"Your surplus can feed someone today."</p>
               </div>
 
               {/* Primary Action Cards Grid */}
@@ -72,27 +69,18 @@ function DonorDashboard({ onStartDonation, onViewHistory, onLogout }) {
 
               {/* Impact Summary Header */}
               <div className="border-t border-primary/10 pt-10">
-                <div className="flex justify-between items-end pb-6">
-                  <div>
-                    <h2 className="text-[#131613] dark:text-white text-[24px] font-bold leading-tight tracking-tight">
-                      Your Impact Snapshot
-                    </h2>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Since joining in January 2026</p>
-                  </div>
-                  <button className="text-primary text-sm font-bold flex items-center gap-1 hover:underline">
-                    Full Report <span className="material-symbols-outlined text-sm">open_in_new</span>
-                  </button>
+                <div className="pb-6">
+                  <h2 className="text-[#131613] dark:text-white text-[24px] font-bold leading-tight tracking-tight">
+                    Your Impact Snapshot
+                  </h2>
+                  <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Since joining in January 2026</p>
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-12">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pb-12">
                   <div className="bg-white dark:bg-[#1c2a1d] p-6 rounded-lg border border-primary/5 flex flex-col gap-2">
                     <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">Meals Shared</p>
                     <p className="text-3xl font-extrabold text-primary">1,284</p>
-                  </div>
-                  <div className="bg-white dark:bg-[#1c2a1d] p-6 rounded-lg border border-primary/5 flex flex-col gap-2">
-                    <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">CO2 Saved (kg)</p>
-                    <p className="text-3xl font-extrabold text-[#131613] dark:text-white">452</p>
                   </div>
                   <div className="bg-white dark:bg-[#1c2a1d] p-6 rounded-lg border border-primary/5 flex flex-col gap-2">
                     <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">NGO Partners</p>
@@ -122,10 +110,10 @@ function DonorDashboard({ onStartDonation, onViewHistory, onLogout }) {
                   <div className="px-2 pb-2">
                     <p className="text-primary text-xs font-bold uppercase tracking-wider">Active Now</p>
                     <p className="text-[#131613] dark:text-white text-lg font-bold leading-tight mt-1">
-                      Downtown Community Kitchen
+                      Asha Foundation
                     </p>
                     <p className="text-gray-600 dark:text-gray-400 text-sm font-normal leading-normal mt-1">
-                      Collecting prepared meals until 9:00 PM today.
+                      New Delhi · Collecting prepared meals until 9:00 PM today.
                     </p>
                   </div>
                 </div>
@@ -142,10 +130,10 @@ function DonorDashboard({ onStartDonation, onViewHistory, onLogout }) {
                   <div className="px-2 pb-2">
                     <p className="text-primary text-xs font-bold uppercase tracking-wider">Top Partner</p>
                     <p className="text-[#131613] dark:text-white text-lg font-bold leading-tight mt-1">
-                      Harbor Shelter Services
+                      Akshaya Patra Foundation
                     </p>
                     <p className="text-gray-600 dark:text-gray-400 text-sm font-normal leading-normal mt-1">
-                      Specializes in fresh produce and bakery redistribution.
+                      Bengaluru · Mid-day meals and surplus food redistribution.
                     </p>
                   </div>
                 </div>
@@ -160,10 +148,10 @@ function DonorDashboard({ onStartDonation, onViewHistory, onLogout }) {
                     }}
                   ></div>
                   <div className="px-2 pb-2">
-                    <p className="text-primary text-xs font-bold uppercase tracking-wider">Available 24/7</p>
-                    <p className="text-[#131613] dark:text-white text-lg font-bold leading-tight mt-1">City Outreach Hub</p>
+                    <p className="text-primary text-xs font-bold uppercase tracking-wider">Multiple Cities</p>
+                    <p className="text-[#131613] dark:text-white text-lg font-bold leading-tight mt-1">Robin Hood Army</p>
                     <p className="text-gray-600 dark:text-gray-400 text-sm font-normal leading-normal mt-1">
-                      Accepting canned and non-perishable surplus items.
+                      Mumbai, Delhi, Chennai · Volunteer-driven food recovery and distribution.
                     </p>
                   </div>
                 </div>
