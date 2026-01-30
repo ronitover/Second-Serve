@@ -34,3 +34,32 @@ export const loginService = async (email, password) => {
 
   return { donor, token };
 };
+
+// NGO LOGIN
+export const ngoLoginService = async (email, password) => {
+  const { data: ngo, error } = await supabase
+    .from('ngo_register')
+    .select('*')
+    .eq('email', email)
+    .single();
+
+  if (error || !ngo) {
+    throw new Error('Invalid email or password');
+  }
+
+  const isMatch = await comparePassword(password, ngo.pass);
+  if (!isMatch) {
+    throw new Error('Invalid email or password');
+  }
+
+  const token = generateToken({
+    ngo_id: ngo.id,
+    email: ngo.email,
+    role: 'ngo'
+  });
+
+  // Remove password before sending
+  delete ngo.pass;
+
+  return { ngo, token };
+};
