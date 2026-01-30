@@ -2,7 +2,7 @@ import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
 
-function DonorDashboard({ onStartDonation, onLogout }) {
+function DonorDashboard({ onStartDonation, onViewHistory, onLogout }) {
   return (
     <div className="bg-background-light dark:bg-background-dark min-h-screen">
       <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
@@ -47,7 +47,13 @@ function DonorDashboard({ onStartDonation, onLogout }) {
                 </div>
 
                 {/* Action Card 2: Donation History */}
-                <div className="group relative flex flex-col gap-6 p-8 bg-white dark:bg-[#1c2a1d] rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.04)] border border-primary/10 hover:border-primary/40 hover:shadow-lg transition-all cursor-pointer">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={onViewHistory}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onViewHistory?.(); } }}
+                  className="group relative flex flex-col gap-6 p-8 bg-white dark:bg-[#1c2a1d] rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.04)] border border-primary/10 hover:border-primary/40 hover:shadow-lg transition-all cursor-pointer"
+                >
                   <div className="flex size-20 items-center justify-center rounded-2xl bg-primary/20 text-primary shadow-sm group-hover:scale-110 transition-transform">
                     <span className="material-symbols-outlined !text-4xl">history_edu</span>
                   </div>

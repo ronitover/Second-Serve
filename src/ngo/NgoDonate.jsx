@@ -7,7 +7,7 @@ function NgoDonate({ onSearchStart, onLogout }) {
   const [form, setForm] = useState({
     foodName: '',
     dietaryType: '',
-    timeCooked: '',
+    timeCooked: '12:00',
     expiryWindow: '',
     quantity: '',
     storage: '',
@@ -20,6 +20,37 @@ function NgoDonate({ onSearchStart, onLogout }) {
 
   const handleRadioChange = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Time Cooked: 24h "HH:mm" ↔ 12h hour (1-12), minute, AM/PM
+  const timeToParts = (t) => {
+    if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return { hour12: 12, minute: '00', ampm: 'AM' };
+    const [h, m] = t.split(':').map(Number);
+    const h24 = Math.min(23, Math.max(0, h));
+    const hour12 = h24 === 0 ? 12 : h24 > 12 ? h24 - 12 : h24;
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const minNum = Math.min(59, Math.max(0, m));
+    const minuteChoices = [0, 15, 30, 45];
+    const closest = minuteChoices.reduce((a, b) => Math.abs(a - minNum) <= Math.abs(b - minNum) ? a : b);
+    const minute = String(closest).padStart(2, '0');
+    return { hour12, minute, ampm };
+  };
+  const partsToTime = (hour12, minute, ampm) => {
+    let h24 = Number(hour12) || 12;
+    if (ampm === 'AM' && h24 === 12) h24 = 0;
+    if (ampm === 'PM' && h24 !== 12) h24 += 12;
+    const m = String(minute).padStart(2, '0');
+    return `${String(h24).padStart(2, '0')}:${m}`;
+  };
+  const timeParts = timeToParts(form.timeCooked);
+  const MINUTE_OPTIONS = ['00', '15', '30', '45'];
+
+  const handleTimePartChange = (part, value) => {
+    let { hour12, minute, ampm } = timeToParts(form.timeCooked);
+    if (part === 'hour12') hour12 = value;
+    if (part === 'minute') minute = value;
+    if (part === 'ampm') ampm = value;
+    setForm((prev) => ({ ...prev, timeCooked: partsToTime(hour12, minute, ampm) }));
   };
 
   const isFormComplete =
@@ -118,18 +149,40 @@ function NgoDonate({ onSearchStart, onLogout }) {
 
                   {/* Row 2: Time and Expiry */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <label className="flex flex-col w-full">
+                    <div className="flex flex-col w-full">
                       <p className="text-[#131613] dark:text-zinc-200 text-base font-medium leading-normal pb-2">Time Cooked</p>
-                      <div className="relative">
-                        <input
-                          name="timeCooked"
-                          value={form.timeCooked}
-                          onChange={handleChange}
-                          className="form-input flex w-full min-w-0 rounded-xl text-[#131613] dark:text-white border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 p-[15px] text-base font-normal leading-normal"
-                          type="time"
-                        />
+                      <div className="flex gap-2 flex-wrap">
+                        <select
+                          value={timeParts.hour12}
+                          onChange={(e) => handleTimePartChange('hour12', e.target.value)}
+                          className="form-select flex-1 min-w-0 rounded-xl text-[#131613] dark:text-white border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 px-3 text-base font-normal leading-normal appearance-none"
+                          aria-label="Hour"
+                        >
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h) => (
+                            <option key={h} value={h}>{h}</option>
+                          ))}
+                        </select>
+                        <select
+                          value={timeParts.minute}
+                          onChange={(e) => handleTimePartChange('minute', e.target.value)}
+                          className="form-select flex-1 min-w-0 rounded-xl text-[#131613] dark:text-white border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 px-3 text-base font-normal leading-normal appearance-none"
+                          aria-label="Minute"
+                        >
+                          {MINUTE_OPTIONS.map((m) => (
+                            <option key={m} value={m}>{m}</option>
+                          ))}
+                        </select>
+                        <select
+                          value={timeParts.ampm}
+                          onChange={(e) => handleTimePartChange('ampm', e.target.value)}
+                          className="form-select flex-1 min-w-0 rounded-xl text-[#131613] dark:text-white border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 px-3 text-base font-normal leading-normal appearance-none"
+                          aria-label="AM/PM"
+                        >
+                          <option value="AM">AM</option>
+                          <option value="PM">PM</option>
+                        </select>
                       </div>
-                    </label>
+                    </div>
                     <label className="flex flex-col w-full">
                       <p className="text-[#131613] dark:text-zinc-200 text-base font-medium leading-normal pb-2">Expiry Window</p>
                       <select

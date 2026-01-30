@@ -11,17 +11,28 @@ function DonorRegistration({ onBack, onNext, onGoToLogin }) {
     closingTime: ''
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    if (name === 'phone') {
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
+      setFormData(prev => ({ ...prev, [name]: digitsOnly }));
+      setPhoneError('');
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
   };
+
+  const isValidPhone = (phone) => /^\d{10}$/.test((phone || '').trim());
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!isValidPhone(formData.phone)) {
+      setPhoneError('Enter a valid 10-digit mobile number');
+      return;
+    }
+    setPhoneError('');
     console.log('Form submitted:', formData);
     if (onNext) {
       onNext(formData);
@@ -91,21 +102,26 @@ function DonorRegistration({ onBack, onNext, onGoToLogin }) {
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Phone */}
+                {/* Phone – 10 digits only */}
                 <div className="flex flex-col gap-2">
                   <label className="text-zinc-900 dark:text-white text-sm font-bold">Phone Number</label>
                   <div className="relative flex items-center">
                     <span className="material-symbols-outlined absolute left-4">call</span>
                     <input 
-                      className="flex w-full rounded-xl border-2 border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white pl-12 pr-4 py-3.5 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-zinc-400" 
-                      placeholder="+91 85 899 7000" 
+                      className={`flex w-full rounded-xl border-2 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white pl-12 pr-4 py-3.5 focus:ring-1 outline-none transition-all placeholder:text-zinc-400 ${phoneError ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : 'border-slate-200 dark:border-zinc-700 focus:border-primary focus:ring-primary'}`}
+                      placeholder="10-digit mobile number" 
                       type="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]{10}"
+                      maxLength={10}
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
                       required
+                      title="10 digits only"
                     />
                   </div>
+                  {phoneError && <p className="text-red-500 text-xs font-medium">{phoneError}</p>}
                 </div>
                 {/* Email */}
                 <div className="flex flex-col gap-2">

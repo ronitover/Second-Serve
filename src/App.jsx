@@ -10,6 +10,7 @@ import DonorDonate from './donor/DonorDonate';
 import DonorSearch from './donor/DonorSearch';
 import DonorMatch from './donor/DonorMatch';
 import DonorDeliverySuccess from './donor/DonorDeliverySuccess';
+import DonorHistory from './donor/DonorHistory';
 import NgoAuth from './ngo/NgoAuth';
 import NgoRegistration from './ngo/NgoRegistration';
 import NgoRegistrationStep2 from './ngo/NgoRegistrationStep2';
@@ -31,7 +32,7 @@ function App() {
       <Route path="/donor/auth" element={
         <DonorAuth
           onBack={() => navigate('/')}
-          onCreateAccount={() => navigate('/donor/login')}
+          onCreateAccount={() => navigate('/donor/register')}
           onLogin={() => navigate('/donor/login')}
         />
       } />
@@ -68,8 +69,13 @@ function App() {
       <Route path="/donor/dashboard" element={
         <DonorDashboard
           onStartDonation={() => navigate('/donor/donate')}
+          onViewHistory={() => navigate('/donor/history')}
           onLogout={() => navigate('/donor/login')}
         />
+      } />
+
+      <Route path="/donor/history" element={
+        <DonorHistory onLogout={() => navigate('/donor/login')} />
       } />
 
       <Route path="/donor/donate" element={
@@ -108,7 +114,7 @@ function App() {
       <Route path="/ngo/auth" element={
         <NgoAuth
           onBack={() => navigate('/')}
-          onCreateAccount={() => navigate('/ngo/login')}
+          onCreateAccount={() => navigate('/ngo/register')}
           onLogin={() => navigate('/ngo/login')}
         />
       } />

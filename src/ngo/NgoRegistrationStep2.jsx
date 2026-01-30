@@ -21,6 +21,9 @@ function NgoRegistrationStep2({ onBack, onSubmit }) {
   }, [numberOfVolunteers]);
 
   const handleVolunteerChange = (index, field, value) => {
+    if (field === 'number') {
+      value = value.replace(/\D/g, '').slice(0, 10);
+    }
     setVolunteers(prev => {
       const next = [...prev];
       next[index] = { ...next[index], [field]: value };
@@ -28,8 +31,9 @@ function NgoRegistrationStep2({ onBack, onSubmit }) {
     });
   };
 
+  const isValidPhone = (num) => /^\d{10}$/.test((num || '').trim());
   const isVolunteerDetailsComplete = volunteers.every(
-    (v) => v.name.trim() !== '' && v.number.trim() !== ''
+    (v) => v.name.trim() !== '' && v.number.trim() !== '' && isValidPhone(v.number)
   );
 
   const handleSubmit = (e) => {
@@ -123,11 +127,18 @@ function NgoRegistrationStep2({ onBack, onSubmit }) {
                       <label className="text-[#131613] dark:text-white text-sm font-semibold">Phone Number</label>
                       <input
                         className="form-input flex w-full rounded-full text-[#131613] dark:text-white focus:outline-0 focus:ring-2 focus:ring-ngo-blue/20 border border-[#dee3de] dark:border-[#2a352b] bg-white dark:bg-[#141e15] focus:border-ngo-blue h-12 placeholder:text-[#6b806c] dark:placeholder:text-[#4a5a4b] px-4 text-base font-normal leading-normal transition-all"
-                        placeholder="+91 85 899 7000"
+                        placeholder="10-digit mobile number"
                         type="tel"
+                        inputMode="numeric"
+                        pattern="[0-9]{10}"
+                        maxLength={10}
                         value={vol.number}
                         onChange={(e) => handleVolunteerChange(index, 'number', e.target.value)}
+                        title="10 digits only"
                       />
+                      {vol.number.trim() !== '' && !isValidPhone(vol.number) && (
+                        <p className="text-red-500 text-xs font-medium">Enter a valid 10-digit mobile number</p>
+                      )}
                     </div>
                   </div>
                 ))}
