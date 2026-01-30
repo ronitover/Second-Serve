@@ -2,11 +2,18 @@ import { useState } from 'react';
 import '../App.css';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+<<<<<<< HEAD
 
 
 function NgoRegistration({ onBack, onNext, onGoToLogin }) {
   const navigate = useNavigate();
 
+=======
+import { isValidPhone, normalizePhoneInput, PHONE_ERROR_MESSAGE, PHONE_LENGTH } from '../utils/phoneValidation';
+
+function NgoRegistration({ onBack, onNext, onGoToLogin }) {
+  const navigate = useNavigate();
+>>>>>>> 6d35358bf19751926f32e273de1bb5550eefde8c
   const [formData, setFormData] = useState({
     businessName: '',
     registrationId: '',
@@ -23,14 +30,14 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     if (name === 'phone') {
-      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
-      setFormData(prev => ({ ...prev, [name]: digitsOnly }));
+      setFormData(prev => ({ ...prev, [name]: normalizePhoneInput(value) }));
       setPhoneError('');
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
 
+<<<<<<< HEAD
   const isValidPhone = (phone) => /^\d{10}$/.test((phone || '').trim());
 
   const handleSubmit = async (e) => {
@@ -72,6 +79,40 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
   }
 };
 
+=======
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!isValidPhone(formData.phone)) {
+      setPhoneError(PHONE_ERROR_MESSAGE);
+      return;
+    }
+    setPhoneError('');
+
+    try {
+      const payload = {
+        ngo_name: formData.businessName,
+        ngo_reg_id: formData.registrationId,
+        phone: formData.phone,
+        email: formData.email,
+        pass: formData.password,
+        address: formData.address,
+        opening_time: formData.openingTime,
+        closing_time: formData.closingTime,
+      };
+
+      const res = await axios.post(
+        'http://localhost:5000/api/ngo/register',
+        payload
+      );
+
+      localStorage.setItem('ngoToken', res.data.token);
+      navigate('/ngo/volunteers');
+    } catch (error) {
+      console.error(error);
+      alert(error.response?.data?.message || 'NGO registration failed');
+    }
+  };
+>>>>>>> 6d35358bf19751926f32e273de1bb5550eefde8c
 
   const handleLogin = () => {
     if (onGoToLogin) {
@@ -182,7 +223,7 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
                       type="tel"
                       inputMode="numeric"
                       pattern="[0-9]{10}"
-                      maxLength={10}
+                      maxLength={PHONE_LENGTH}
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
@@ -280,7 +321,6 @@ function NgoRegistration({ onBack, onNext, onGoToLogin }) {
                     </div>
                   </div>
                 </div>
-                <p className="text-zinc-500 dark:text-zinc-400 text-xs italic mt-1">We use this to coordinate timely pick-ups.</p>
               </div>
               {/* Action Button */}
               <div className="pt-6">

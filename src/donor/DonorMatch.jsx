@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
@@ -7,8 +7,17 @@ function generateOtp() {
   return Math.floor(1000 + Math.random() * 9000).toString();
 }
 
+const DELIVERY_SUCCESS_DELAY_MS = 60 * 1000; // 1 minute after match/tracking
+
 function DonorMatch({ onBack, onDeliveryComplete, onLogout }) {
   const otp = useMemo(() => generateOtp(), []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (onDeliveryComplete) onDeliveryComplete();
+    }, DELIVERY_SUCCESS_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [onDeliveryComplete]);
 
   return (
     <div className="bg-background-light dark:bg-background-dark text-[#131613] dark:text-white min-h-screen">
@@ -208,27 +217,6 @@ function DonorMatch({ onBack, onDeliveryComplete, onLogout }) {
                 </div>
               </div>
 
-              {/* Footer Help */}
-              <div className="flex flex-col items-center gap-6 py-6">
-                <button
-                  className="flex items-center justify-center gap-2 rounded-full h-12 px-8 bg-primary text-white text-base font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                  onClick={onDeliveryComplete}
-                >
-                  <span className="material-symbols-outlined">check_circle</span>
-                  <span>Mark Delivery Complete</span>
-                </button>
-                <div className="flex items-center gap-6">
-                  <button className="text-sm font-bold text-gray-500 flex items-center gap-2 hover:text-red-500 transition-colors">
-                    <span className="material-symbols-outlined text-lg">flag</span>
-                    Report an Issue
-                  </button>
-                  <span className="w-[1px] h-4 bg-gray-300"></span>
-                  <button className="text-sm font-bold text-gray-500 flex items-center gap-2 hover:text-primary transition-colors">
-                    <span className="material-symbols-outlined text-lg">help</span>
-                    Help Center
-                  </button>
-                </div>
-              </div>
             </div>
           </main>
           <DonorFooter />

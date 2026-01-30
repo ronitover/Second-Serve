@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import '../App.css';
+import { isValidPhone, normalizePhoneInput, PHONE_ERROR_MESSAGE, PHONE_LENGTH } from '../utils/phoneValidation';
 
 function DonorRegistration({ onBack, onNext, onGoToLogin }) {
   const [formData, setFormData] = useState({
@@ -16,20 +17,17 @@ function DonorRegistration({ onBack, onNext, onGoToLogin }) {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     if (name === 'phone') {
-      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
-      setFormData(prev => ({ ...prev, [name]: digitsOnly }));
+      setFormData(prev => ({ ...prev, [name]: normalizePhoneInput(value) }));
       setPhoneError('');
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
 
-  const isValidPhone = (phone) => /^\d{10}$/.test((phone || '').trim());
-
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!isValidPhone(formData.phone)) {
-      setPhoneError('Enter a valid 10-digit mobile number');
+      setPhoneError(PHONE_ERROR_MESSAGE);
       return;
     }
     setPhoneError('');
@@ -132,7 +130,7 @@ function DonorRegistration({ onBack, onNext, onGoToLogin }) {
                       type="tel"
                       inputMode="numeric"
                       pattern="[0-9]{10}"
-                      maxLength={10}
+                      maxLength={PHONE_LENGTH}
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}

@@ -1,6 +1,15 @@
+import { useState } from 'react';
 import '../App.css';
 import NgoHeader from './NgoHeader';
 import NgoFooter from './NgoFooter';
+
+// Placeholder volunteers for assign modal – replace with API when wired
+const VOLUNTEERS = [
+  { id: 1, name: 'Priya Sharma', status: 'Available', distance: '0.8 mi', eta: '5 mins', available: true, avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCVP_RiqagQo7BVeD93Sg3cflTe8RklDJ36UaFuiXVDeHYm1OjnFq-x9HS4GxefOxegVR4f3W68J0HM1PKugtWvyjs3Y55rx1tkzomxh5exz-YYlgC2z2-oYY6JyDU2rP-2_8VLgZ4NH3D_m7otEYoo-MRmBJayNz-Tt-WCXtzyf5JVGtRG6513pZaR7iLGKtW_iWYDGGDeH5aHQQEMW9SgRqZ-OseOUcANxrZVm1mLlSppHE78zsig7tfgNY1tQCn7-bmwFPQOmLAa' },
+  { id: 2, name: 'Rahul Kumar', status: 'On duty', distance: '1.2 mi', eta: '8 mins', available: false, avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCTpqUnXdYO5ByZLQhPeSaTTDVmCNiG6tt1eqOSJn-Y50H5yEouZd2pklE_Iiylg09vmFix2PMgvBX_ShKKVvuEXrlkzytBupr-UAxdOZ_VVwGSOg-YXwEC830wLz0anRUqbc0DTvdT1AFk6QNo9bu09V4J4WVvS8T2-C89ZJE0NaRXvF9J-eYjGLjGlhbaUHJV4a_5aF2sVH2BoJbOl76jXMDkemPP14hjiGqwz_m_eN7_WiUsr6jgWdckrEEhqeV_T-YRf6ZkzI_3' },
+  { id: 3, name: 'Anita Reddy', status: 'Available', distance: '2.5 mi', eta: '12 mins', available: true, avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDroY1PLLVuqXFJSabvJWIZ5wylxcFvjjIDyuPTeNXB3ECWGu1vIsMDQ9tQ7eCjuTGiA8ouFb4gVOAUJ6S_g2hq2IznlXUYVCkMylUnL4Cs9sbUB_eqTkCC-VBGkMk6aenYHKBavDaD1StYF3mgJndaVwT54MVJ8Ad30yv_P5ScsW2qOswx3ehQUvIIuqwd7HinReV-9aFOyTAyfGM79FpTlpucCDtdRpjbSqIgVt3HBkKoRx7aOoOU0gox3kzJzBX_FReikw4YWsjZ' },
+  { id: 4, name: 'Vikram Singh', status: 'Available', distance: '3.1 mi', eta: '15 mins', available: true, avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAjzzQ9Laac4ZlmDHEqVR_l-8mqvilXgKG1zNuHTJi-LTB_FAlROT2XbKivx1XeEKFb3_SQFFeCz9VrleimqeDpbnGjoOJ4CsWbQ17iiiiC0XInOsPJselopMgPQuBj4c74FH3qI-GnxMQnIPoU6TJ6LMN36p6u6KNZ4QEKi1ng-5NnY-db0OFLKElEVO3xHE3aX3Z7kh25pZSXeGEFBRp7wpt-6Cms8zD86_YBrbXa65deblwDbb9gGOrVspZNOXL_xueG_nEuoCxU' },
+];
 
 // Indian placeholder data for accepted request / route approval
 const ROUTE_DATA = {
@@ -11,12 +20,27 @@ const ROUTE_DATA = {
   estimatedMins: '~18 mins',
   distanceKm: '6.8 km',
   volume: '80 plates',
-  temp: 'Hot',
-  donorSince: 'Verified Partner since 2023',
-  trafficNote: 'Light traffic on Ring Road. Route via Okhla Phase 1 is the most efficient.',
+  storage: '', // donor form: '' = None, 'cold' = Cold Storage
+  donorSince: 'Verified Partner since 2026',
 };
 
 function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [selectedVolunteerId, setSelectedVolunteerId] = useState(null);
+
+  const handleApproveClick = () => {
+    setSelectedVolunteerId(null);
+    setShowAssignModal(true);
+  };
+  const handleAssignConfirm = () => {
+    setShowAssignModal(false);
+    setSelectedVolunteerId(null);
+    if (onApprove) onApprove();
+  };
+  const handleVolunteerClick = (vol) => {
+    if (vol.available) setSelectedVolunteerId((prev) => (prev === vol.id ? null : vol.id));
+  };
+
   return (
     <div className="bg-background-light dark:bg-background-dark min-h-screen">
       <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
@@ -45,7 +69,7 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                   </button>
                   <button
                     type="button"
-                    onClick={onApprove}
+                    onClick={handleApproveClick}
                     className="flex items-center justify-center rounded-lg h-10 px-6 bg-ngo-blue text-white text-sm font-bold hover:opacity-90 shadow-sm transition-all"
                   >
                     Approve & Assign Volunteer
@@ -133,12 +157,7 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                 <div className="flex flex-col gap-4">
                   {/* Route Details */}
                   <div className="p-5 rounded-xl bg-white dark:bg-[#1c261d] shadow-sm border border-ngo-blue/10 flex flex-col gap-4">
-                    <div className="flex justify-between items-start">
-                      <h3 className="text-[#131613] dark:text-white font-bold text-lg">Route Details</h3>
-                      <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-bold rounded">
-                        Fastest Route
-                      </span>
-                    </div>
+                    <h3 className="text-[#131613] dark:text-white font-bold text-lg">Route Details</h3>
                     <div className="flex flex-col gap-3">
                       <div className="flex items-start gap-3">
                         <div className="mt-1 flex flex-col items-center">
@@ -166,15 +185,6 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                         </div>
                       </div>
                     </div>
-                    <div className="pt-4 border-t border-ngo-blue/10">
-                      <button
-                        type="button"
-                        className="flex w-full items-center justify-center gap-2 rounded-lg h-10 bg-ngo-blue/10 text-ngo-blue text-sm font-bold hover:bg-ngo-blue/20 transition-colors"
-                      >
-                        <span className="material-symbols-outlined text-lg">refresh</span>
-                        Recalculate Route
-                      </button>
-                    </div>
                   </div>
 
                   {/* Donor Info */}
@@ -197,26 +207,12 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                         <p className="text-[#131613] dark:text-white text-sm font-bold">{ROUTE_DATA.volume}</p>
                       </div>
                       <div className="bg-ngo-blue/5 dark:bg-ngo-blue/10 p-3 rounded-lg border border-ngo-blue/10">
-                        <p className="text-gray-500 dark:text-gray-400 text-[10px] font-bold uppercase">Temp</p>
-                        <p className="text-[#131613] dark:text-white text-sm font-bold">{ROUTE_DATA.temp}</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-[10px] font-bold uppercase">Storage Conditions</p>
+                        <p className="text-[#131613] dark:text-white text-sm font-bold">{ROUTE_DATA.storage === 'cold' ? 'Cold Storage' : 'None'}</p>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Traffic / Info banner */}
-              <div className="bg-ngo-blue/5 dark:bg-ngo-blue/10 border border-ngo-blue/20 p-4 rounded-xl flex items-center gap-4">
-                <div className="size-10 rounded-full bg-ngo-blue/20 flex items-center justify-center text-ngo-blue shrink-0">
-                  <span className="material-symbols-outlined">info</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-ngo-blue font-bold text-sm">Traffic Update</p>
-                  <p className="text-ngo-blue/90 dark:text-ngo-blue/80 text-sm">{ROUTE_DATA.trafficNote}</p>
-                </div>
-                <button type="button" className="text-ngo-blue text-sm font-bold underline underline-offset-4 shrink-0">
-                  View Alternatives
-                </button>
               </div>
             </div>
           </main>
@@ -224,6 +220,98 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
           <NgoFooter />
         </div>
       </div>
+
+      {/* Assign Volunteer modal – NGO blue theme */}
+      {showAssignModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+          <div className="bg-white dark:bg-[#1c2a1d] w-full max-w-[640px] rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-ngo-blue/10">
+            <div className="px-8 py-6 border-b border-ngo-blue/10 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-[#131613] dark:text-white tracking-tight">Select Available Volunteer</h2>
+                <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">4 volunteers found within 5 miles of pickup point</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAssignModal(false)}
+                className="p-2 hover:bg-ngo-blue/10 rounded-full transition-colors text-gray-500 dark:text-gray-400"
+                aria-label="Close"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div className="p-8 overflow-y-auto max-h-[60vh]">
+              <div className="grid grid-cols-2 gap-4">
+                {VOLUNTEERS.map((vol) => {
+                  const isSelected = selectedVolunteerId === vol.id;
+                  const isSelectable = vol.available;
+                  return (
+                  <button
+                    key={vol.id}
+                    type="button"
+                    onClick={() => handleVolunteerClick(vol)}
+                    disabled={!isSelectable}
+                    className={`relative text-left rounded-xl p-4 flex flex-col gap-3 transition-all border-2 ${
+                      !isSelectable
+                        ? 'border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1c2a1d] cursor-not-allowed opacity-75'
+                        : isSelected
+                          ? 'border-ngo-blue bg-ngo-blue/10 dark:bg-ngo-blue/15 ring-2 ring-ngo-blue ring-offset-2 dark:ring-offset-[#1c2a1d] cursor-pointer'
+                          : 'border-ngo-blue/50 bg-ngo-blue/5 dark:bg-ngo-blue/10 hover:border-ngo-blue hover:bg-ngo-blue/10 dark:hover:bg-ngo-blue/15 cursor-pointer'
+                    }`}
+                  >
+                    {isSelected && (
+                      <div className="absolute top-3 right-3 size-6 rounded-full bg-ngo-blue flex items-center justify-center">
+                        <span className="material-symbols-outlined text-white text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`size-12 rounded-full border-2 bg-cover bg-center shrink-0 ${isSelectable ? 'border-ngo-blue' : 'border-transparent'}`}
+                        style={{ backgroundImage: `url(${vol.avatar})` }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-[#131613] dark:text-white font-bold truncate">{vol.name}</h4>
+                        <div className={`flex items-center gap-1 text-xs font-bold ${isSelectable ? 'text-ngo-blue' : 'text-gray-500 dark:text-gray-400'}`}>
+                          <span className="material-symbols-outlined text-sm">{vol.available ? 'check_circle' : 'schedule'}</span>
+                          {vol.status}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 border-t border-ngo-blue/10 dark:border-ngo-blue/20 pt-3">
+                      <div className="flex flex-col">
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold">Distance</span>
+                        <span className="text-sm font-bold text-[#131613] dark:text-white">{vol.distance}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold">ETA</span>
+                        <span className="text-sm font-bold text-[#131613] dark:text-white">{vol.eta}</span>
+                      </div>
+                    </div>
+                  </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="px-8 py-6 bg-gray-50 dark:bg-gray-900/30 border-t border-ngo-blue/10 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowAssignModal(false)}
+                className="px-6 h-12 text-[#131613] dark:text-white font-bold hover:bg-ngo-blue/10 rounded-xl transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleAssignConfirm}
+                disabled={selectedVolunteerId == null}
+                className="px-8 h-12 bg-ngo-blue text-white font-bold rounded-xl shadow-lg shadow-ngo-blue/20 hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
+              >
+                <span className="material-symbols-outlined">assignment_ind</span>
+                Assign & Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -3,3 +3,19 @@
   background: radial-gradient(circle at center, rgba(47, 127, 51, 0.1) 0%, transparent 70%);
 }
 
+.celebration-gradient-ngo {
+  background: radial-gradient(circle at center, rgba(2, 136, 209, 0.1) 0%, transparent 70%);
+}
+
+/* Drawn checkmark: stroke animates from 0% to 100% visible */
+.checkmark-draw {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: checkmark-draw 0.7s ease-out 0.2s forwards;
+}
+@keyframes checkmark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+

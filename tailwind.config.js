@@ -23,6 +23,15 @@ module.exports = {
         "xl": "0.75rem",
         "full": "9999px"
       },
+      keyframes: {
+        "search-radius": {
+          "0%": { transform: "scale(0.5)", opacity: "0.7" },
+          "100%": { transform: "scale(1.6)", opacity: "0" },
+        },
+      },
+      animation: {
+        "search-radius": "search-radius 2.2s ease-out infinite",
+      },
     },
   },
   plugins: [],

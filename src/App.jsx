@@ -21,6 +21,8 @@ import NgoSearch from './ngo/NgoSearch';
 import NgoMatch from './ngo/NgoMatch';
 import NgoDeliverySuccess from './ngo/NgoDeliverySuccess';
 import NgoRouteApproval from './ngo/NgoRouteApproval';
+import NgoPickupTracking from './ngo/NgoPickupTracking';
+import NgoPickupSuccess from './ngo/NgoPickupSuccess';
 
 function App() {
   const navigate = useNavigate();
@@ -93,6 +95,7 @@ function App() {
       <Route path="/donor/search" element={
         <DonorSearch
           onBack={() => navigate('/donor/donate')}
+          onCancelSearch={() => navigate('/donor/dashboard')}
           onMatchFound={() => navigate('/donor/match')}
           onLogout={() => navigate('/donor/login')}
         />
@@ -108,9 +111,7 @@ function App() {
 
       <Route path="/donor/success" element={
         <DonorDeliverySuccess
-          onBack={() => navigate('/donor/dashboard')}
-          onDonateAgain={() => navigate('/donor/donate')}
-          onViewHistory={() => navigate('/donor/dashboard')}
+          onBackToDashboard={() => navigate('/donor/dashboard')}
           onLogout={() => navigate('/donor/login')}
         />
       } />
@@ -162,7 +163,20 @@ function App() {
           onLogout={() => navigate('/ngo/login')}
           onBack={() => navigate('/ngo/dashboard')}
           onBackToDashboard={() => navigate('/ngo/dashboard')}
-          onApprove={() => navigate('/ngo/dashboard')}
+          onApprove={() => navigate('/ngo/pickup-tracking')}
+        />
+      } />
+      <Route path="/ngo/pickup-tracking" element={
+        <NgoPickupTracking
+          onBackToDashboard={() => navigate('/ngo/dashboard')}
+          onLogout={() => navigate('/ngo/login')}
+          onDeliverySuccess={() => navigate('/ngo/pickup-success')}
+        />
+      } />
+      <Route path="/ngo/pickup-success" element={
+        <NgoPickupSuccess
+          onBackToDashboard={() => navigate('/ngo/dashboard')}
+          onLogout={() => navigate('/ngo/login')}
         />
       } />
       <Route path="/ngo/donate" element={

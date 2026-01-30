@@ -59,8 +59,8 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
     form.dietaryType &&
     form.timeCooked &&
     form.expiryWindow &&
-    form.quantity &&
-    form.storage;
+    form.quantity;
+  // storage: '' = None (default), 'cold' = Cold Storage
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -222,36 +222,19 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
                     </label>
                     <div>
                       <p className="text-[#131613] dark:text-zinc-200 text-base font-medium leading-normal pb-2">Storage Conditions</p>
-                      <div className="flex gap-4">
-                        <label className="flex-1">
-                          <input
-                            className="peer hidden"
-                            name="storage"
-                            type="radio"
-                            value="hot"
-                            checked={form.storage === 'hot'}
-                            onChange={() => handleRadioChange('storage', 'hot')}
-                          />
-                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-orange-500 peer-checked:bg-orange-50 dark:peer-checked:bg-orange-500/10 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-orange-600 dark:peer-checked:text-orange-400 transition-all">
-                            <span className="material-symbols-outlined">mode_heat</span>
-                            <span className="font-bold">Requires Heating</span>
-                          </div>
-                        </label>
-                        <label className="flex-1">
-                          <input
-                            className="peer hidden"
-                            name="storage"
-                            type="radio"
-                            value="cold"
-                            checked={form.storage === 'cold'}
-                            onChange={() => handleRadioChange('storage', 'cold')}
-                          />
-                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-blue-500 peer-checked:bg-blue-50 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-blue-500 transition-all">
-                            <span className="material-symbols-outlined">ac_unit</span>
-                            <span className="font-bold">Cold Storage</span>
-                          </div>
-                        </label>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRadioChange('storage', form.storage === 'cold' ? '' : 'cold')}
+                        className={`flex items-center justify-center gap-2 h-14 w-full max-w-[280px] rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                          form.storage === 'cold'
+                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                            : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-700'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined">ac_unit</span>
+                        <span>Cold Storage</span>
+                      </button>
+                      <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-2">Default: none. Select if cold storage is required.</p>
                     </div>
                   </div>
 

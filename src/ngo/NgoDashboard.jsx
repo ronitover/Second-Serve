@@ -33,7 +33,7 @@ const PLACEHOLDER_DONATION_FOR_REVIEW = {
   timeCooked: '11:30',
   expiryWindow: '6 Hours',
   quantity: '80',
-  storage: 'hot',
+  storage: '', // donor form: '' = None (default), 'cold' = Cold Storage
   allergens: ['None'],
   donorNote: '',
 };
@@ -69,11 +69,49 @@ function formatExpiryCountdown(totalSeconds) {
   return `${h}:${mm}:${ss}`;
 }
 
+const CHIME_DURATION_MS = 12000; // 12 seconds
+const CHIME_INTERVAL_MS = 1000;  // repeat every 1s (higher frequency)
+
+// Soft two-tone chime (Find My style) – plays once
+function playFindMyStyleChime(ctx) {
+  if (!ctx || ctx.state === 'closed') return;
+  const t = ctx.currentTime;
+  const playTone = (freq, start, duration = 0.4) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(0.2, start + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    osc.start(start);
+    osc.stop(start + duration);
+  };
+  playTone(523.25, t);       // C5
+  playTone(659.25, t + 0.4); // E5
+}
+
+const REJECTION_REASONS = [
+  { id: 'volunteers', label: 'Volunteers are busy', description: 'No volunteers available for pickup at this time' },
+  { id: 'toofar', label: 'Too far', description: 'Location is outside of our pickup radius' },
+  { id: 'foodtype', label: 'Food type not supported', description: 'We do not have the facilities for this specific category' },
+  { id: 'expiry', label: 'Expiry too soon', description: 'Food items will expire before distribution is possible' },
+];
+
 function NgoDashboard({ onLogout, onAcceptRequest }) {
   const [showNotification, setShowNotification] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
+  const [showRejectionModal, setShowRejectionModal] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('volunteers');
+  const [rejectionNotes, setRejectionNotes] = useState('');
   const [expiryRemainingSeconds, setExpiryRemainingSeconds] = useState(null);
+  const [headerNotifications, setHeaderNotifications] = useState([]);
   const expiryEndTimeRef = useRef(null);
+  const chimeContextRef = useRef(null);
+  const chimeIntervalRef = useRef(null);
+  const chimeTimeoutRef = useRef(null);
 
   const computeExpiryFromDonation = () => {
     const d = PLACEHOLDER_DONATION_FOR_REVIEW;
@@ -89,9 +127,41 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
     setExpiryRemainingSeconds(Math.max(0, Math.floor((expiresAt - Date.now()) / 1000)));
   };
 
+  const stopChime = () => {
+    if (chimeTimeoutRef.current) {
+      clearTimeout(chimeTimeoutRef.current);
+      chimeTimeoutRef.current = null;
+    }
+    if (chimeIntervalRef.current) {
+      clearInterval(chimeIntervalRef.current);
+      chimeIntervalRef.current = null;
+    }
+    if (chimeContextRef.current) {
+      try {
+        chimeContextRef.current.close();
+      } catch (_) {}
+      chimeContextRef.current = null;
+    }
+  };
+
+  const startChime = () => {
+    stopChime();
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      ctx.resume?.();
+      chimeContextRef.current = ctx;
+      playFindMyStyleChime(ctx);
+      chimeIntervalRef.current = setInterval(() => playFindMyStyleChime(ctx), CHIME_INTERVAL_MS);
+      chimeTimeoutRef.current = setTimeout(stopChime, CHIME_DURATION_MS);
+    } catch (_) {}
+  };
+
   const openNotification = () => {
     computeExpiryFromDonation();
     setShowNotification(true);
+    startChime(); // start in same click so browser allows audio
   };
 
   const openReviewModal = () => {
@@ -106,6 +176,47 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
     expiryEndTimeRef.current = null;
   };
 
+  const handleDismissPopup = () => {
+    const d = PLACEHOLDER_DONATION_FOR_REVIEW;
+    const expiryStr = expiryRemainingSeconds != null && expiryRemainingSeconds > 0
+      ? formatExpiryCountdown(expiryRemainingSeconds) + ' left'
+      : 'Expires soon';
+    setHeaderNotifications((prev) => [
+      ...prev,
+      {
+        id: `dismissed-${Date.now()}`,
+        title: 'Donation request',
+        description: `${d.donorName} – surplus food available for pickup (1.2 km away, ${expiryStr}).`,
+        time: 'Just now',
+        icon: 'notifications',
+      },
+    ]);
+    setShowNotification(false);
+  };
+
+  const openPopupFromNotification = () => {
+    computeExpiryFromDonation();
+    setShowNotification(true);
+  };
+
+  const openRejectionModal = () => {
+    setShowReviewModal(false);
+    setShowRejectionModal(true);
+    setRejectionReason('volunteers');
+    setRejectionNotes('');
+  };
+
+  const closeRejectionModal = () => {
+    setShowRejectionModal(false);
+  };
+
+  const confirmRejectionAndGoToDashboard = () => {
+    setShowRejectionModal(false);
+    setShowReviewModal(false);
+    setShowNotification(false);
+    setRejectionNotes('');
+  };
+
   useEffect(() => {
     const isOpen = showNotification || showReviewModal;
     if (!isOpen || expiryEndTimeRef.current == null) return;
@@ -115,6 +226,11 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
     }, 1000);
     return () => clearInterval(interval);
   }, [showNotification, showReviewModal]);
+
+  // Stop chime when popup is dismissed or user opens Review
+  useEffect(() => {
+    if (!showNotification) stopChime();
+  }, [showNotification]);
 
   return (
     <div className="bg-background-light dark:bg-background-dark min-h-screen">
@@ -159,7 +275,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
               <div className="flex items-center justify-end gap-3 mt-1">
                 <button
                   type="button"
-                  onClick={() => setShowNotification(false)}
+                  onClick={handleDismissPopup}
                   className="px-4 py-2 text-sm font-bold text-[#131613] dark:text-white hover:bg-ngo-blue/10 dark:hover:bg-ngo-blue/20 rounded-lg transition-colors"
                 >
                   Dismiss
@@ -180,7 +296,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
         {/* Donation Review Modal – dimmed backdrop, data from donor donation details */}
         {showReviewModal && (() => {
           const d = PLACEHOLDER_DONATION_FOR_REVIEW;
-          const storageLabel = d.storage === 'hot' ? 'Requires Heating' : 'Cold Storage';
+          const storageLabel = d.storage === 'cold' ? 'Cold Storage' : 'None';
           const storageHint = d.storage === 'cold' ? 'Keep at 4°C' : null;
           const quantityPlates = d.quantity ? `${d.quantity} Plates` : '—';
           const allergensText = Array.isArray(d.allergens) && d.allergens.length > 0 ? d.allergens.join(', ') : 'None listed';
@@ -314,7 +430,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                         </div>
                       </div>
                     </div>
-                    {/* Storage (donor form: storage – hot / cold) */}
+                    {/* Storage (donor form: none or cold only) */}
                     <div className="flex items-center gap-4 bg-white dark:bg-[#1c261d] px-4 min-h-[72px] py-2 justify-between rounded-xl border border-ngo-blue/10">
                       <div className="flex items-center gap-4">
                         <div className="text-cyan-500 flex items-center justify-center rounded-lg bg-cyan-500/10 shrink-0 size-12">
@@ -365,8 +481,8 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                   </button>
                   <button
                     type="button"
-                    onClick={closeReviewModal}
-                    className="flex-1 flex items-center justify-center gap-2 bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 font-bold py-3 px-6 rounded-lg transition-all hover:bg-red-500/20 active:scale-[0.98]"
+                    onClick={openRejectionModal}
+                    className="flex-1 flex items-center justify-center gap-2 bg-red-500 text-white font-bold py-3 px-6 rounded-lg transition-all hover:bg-red-600 active:scale-[0.98] shadow-sm"
                   >
                     <span className="material-symbols-outlined">cancel</span>
                     Reject
@@ -378,8 +494,81 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
         );
         })()}
 
+        {/* Rejection Reason popup – red themed, compact */}
+        {showRejectionModal && (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+            <div className="w-full max-w-[480px] max-h-[85vh] bg-white dark:bg-[#1c261d] rounded-xl shadow-2xl overflow-hidden border border-red-500/20 flex flex-col">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-red-500/10 shrink-0">
+                <h2 className="text-[#131613] dark:text-white text-lg font-bold leading-tight">Reason for Rejection</h2>
+                <button
+                  type="button"
+                  onClick={closeRejectionModal}
+                  className="text-gray-500 hover:text-[#131613] dark:hover:text-white transition-colors p-1"
+                  aria-label="Close"
+                >
+                  <span className="material-symbols-outlined text-xl">close</span>
+                </button>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3">
+                <p className="text-[#131613] dark:text-gray-400 text-sm leading-snug pb-3">
+                  Please select why you cannot accept this donation. This feedback helps donors plan better for future contributions.
+                </p>
+                <div className="flex flex-col gap-2 pb-3">
+                  {REJECTION_REASONS.map((r) => (
+                    <label
+                      key={r.id}
+                      className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 cursor-pointer transition-colors ${
+                        rejectionReason === r.id
+                          ? 'border-red-500 bg-red-500/5 dark:bg-red-500/10'
+                          : 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="rejection_reason"
+                        checked={rejectionReason === r.id}
+                        onChange={() => setRejectionReason(r.id)}
+                        className="h-4 w-4 border-2 border-gray-300 dark:border-white/20 text-red-500 focus:ring-red-500 shrink-0"
+                      />
+                      <div className="flex grow flex-col min-w-0">
+                        <p className="text-[#131613] dark:text-white text-sm font-medium leading-tight">{r.label}</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-xs leading-tight">{r.description}</p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+                <label className="flex flex-col w-full">
+                  <p className="text-[#131613] dark:text-white text-xs font-medium pb-1">Additional notes (optional)</p>
+                  <textarea
+                    value={rejectionNotes}
+                    onChange={(e) => setRejectionNotes(e.target.value)}
+                    placeholder="Add any extra context for the donor..."
+                    className="w-full min-h-16 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#131613] text-[#131613] dark:text-white px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/50 resize-none"
+                  />
+                </label>
+              </div>
+              <div className="flex items-center justify-end gap-2 px-4 py-3 bg-gray-50 dark:bg-white/5 border-t border-red-500/10 shrink-0">
+                <button
+                  type="button"
+                  onClick={closeRejectionModal}
+                  className="flex items-center justify-center rounded-full px-4 h-9 text-sm font-bold text-[#131613] dark:text-white hover:bg-gray-200 dark:hover:bg-white/10 transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmRejectionAndGoToDashboard}
+                  className="flex items-center justify-center rounded-full px-6 h-9 bg-red-500 text-white text-sm font-bold shadow-lg hover:bg-red-600 hover:scale-[1.02] transition-all"
+                >
+                  Confirm Rejection
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="layout-container flex h-full grow flex-col">
-          <NgoHeader onLogout={onLogout} onLogoClick={openNotification} />
+          <NgoHeader onLogout={onLogout} onLogoClick={openNotification} hideDashboardLink notifications={headerNotifications} onNotificationClick={openPopupFromNotification} />
 
           <main className="flex flex-1 justify-center py-8">
             <div className="layout-content-container flex flex-col max-w-[1200px] flex-1 px-4 md:px-10">
