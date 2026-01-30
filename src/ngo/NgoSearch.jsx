@@ -18,11 +18,11 @@ function NgoSearch({ onBack, onMatchFound, onLogout }) {
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-12">
         <div className="max-w-[800px] w-full flex flex-col items-center">
-          {/* Central Animation Area */}
+          {/* Central Animation Area – radar-style expanding rings */}
           <div className="relative flex items-center justify-center mb-12 h-64 w-64">
-            <div className="absolute inset-0 bg-ngo-blue/20 rounded-full animate-pulse-ring"></div>
-            <div className="absolute inset-0 bg-ngo-blue/10 rounded-full animate-pulse-ring delay-1000"></div>
-            <div className="absolute inset-0 bg-ngo-blue/5 rounded-full animate-pulse-ring delay-2000"></div>
+            <div className="absolute inset-0 rounded-full bg-ngo-blue/25 animate-search-radius origin-center" style={{ animationDelay: '0ms' }} />
+            <div className="absolute inset-0 rounded-full bg-ngo-blue/20 animate-search-radius origin-center" style={{ animationDelay: '730ms' }} />
+            <div className="absolute inset-0 rounded-full bg-ngo-blue/15 animate-search-radius origin-center" style={{ animationDelay: '1460ms' }} />
             <div className="relative z-10 bg-white dark:bg-background-dark shadow-2xl rounded-full p-8 border border-ngo-blue/10">
               <span
                 className="material-symbols-outlined text-ngo-blue text-6xl select-none"

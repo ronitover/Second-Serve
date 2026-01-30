@@ -93,6 +93,7 @@ function App() {
       <Route path="/donor/search" element={
         <DonorSearch
           onBack={() => navigate('/donor/donate')}
+          onCancelSearch={() => navigate('/donor/dashboard')}
           onMatchFound={() => navigate('/donor/match')}
           onLogout={() => navigate('/donor/login')}
         />
@@ -108,9 +109,7 @@ function App() {
 
       <Route path="/donor/success" element={
         <DonorDeliverySuccess
-          onBack={() => navigate('/donor/dashboard')}
-          onDonateAgain={() => navigate('/donor/donate')}
-          onViewHistory={() => navigate('/donor/dashboard')}
+          onBackToDashboard={() => navigate('/donor/dashboard')}
           onLogout={() => navigate('/donor/login')}
         />
       } />
