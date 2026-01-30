@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import axios from 'axios';
 import '../App.css';
 import { isValidPhone, normalizePhoneInput, PHONE_ERROR_MESSAGE, PHONE_LENGTH } from '../utils/phoneValidation';
+import { getApiUrl } from '../config/api';
 
 function DonorRegistration({ onBack, onNext, onGoToLogin }) {
   const [formData, setFormData] = useState({
@@ -13,6 +15,8 @@ function DonorRegistration({ onBack, onNext, onGoToLogin }) {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [phoneError, setPhoneError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -22,18 +26,51 @@ function DonorRegistration({ onBack, onNext, onGoToLogin }) {
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
+    setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isValidPhone(formData.phone)) {
       setPhoneError(PHONE_ERROR_MESSAGE);
       return;
     }
     setPhoneError('');
-    console.log('Form submitted:', formData);
-    if (onNext) {
-      onNext(formData);
+    setError('');
+    setLoading(true);
+
+    try {
+      // Register donor and get JWT token
+      const payload = {
+        name: formData.businessName,
+        phno: formData.phone,
+        email: formData.email,
+        pass: formData.password,
+        add: formData.address,
+        closeat: formData.closingTime
+      };
+
+      const response = await axios.post(getApiUrl('/api/donor/register'), payload);
+      
+      if (response.data.success && response.data.token) {
+        // Store JWT token in localStorage
+        localStorage.setItem('donorToken', response.data.token);
+        
+        console.log('Step 1 completed successfully:', response.data);
+        
+        // Move to Step 2
+        if (onNext) {
+          onNext(formData);
+        }
+      } else {
+        setError('Registration failed. Please try again.');
+      }
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Registration failed';
+      setError(msg);
+      console.error('Registration error:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -211,14 +248,20 @@ function DonorRegistration({ onBack, onNext, onGoToLogin }) {
                 </div>
                 <p className="text-zinc-500 dark:text-zinc-400 text-xs italic mt-1">We use this to coordinate timely pick-ups.</p>
               </div>
+              {error && (
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                  <p className="text-red-600 dark:text-red-400 text-sm font-medium">{error}</p>
+                </div>
+              )}
               {/* Action Button */}
               <div className="pt-6">
                 <button 
-                  className="w-full flex items-center justify-center gap-2 rounded-full h-14 bg-primary text-white text-lg font-bold transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.98]" 
+                  className="w-full flex items-center justify-center gap-2 rounded-full h-14 bg-primary text-white text-lg font-bold transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed" 
                   type="submit"
+                  disabled={loading}
                 >
-                  Next Step
-                  <span className="material-symbols-outlined !text-white">arrow_forward</span>
+                  {loading ? 'Registering...' : 'Next Step'}
+                  {!loading && <span className="material-symbols-outlined !text-white">arrow_forward</span>}
                 </button>
               </div>
               {/* Login Link */}

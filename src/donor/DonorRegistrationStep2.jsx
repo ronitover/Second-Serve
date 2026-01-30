@@ -33,27 +33,55 @@ function DonorRegistrationStep2({ onBack, onSubmit, onGoToLogin }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!step1) {
+    
+    // Get JWT token from localStorage
+    const token = localStorage.getItem('donorToken');
+    if (!token) {
       setError('Session expired. Please complete Step 1 again.');
+      navigate('/donor/register', { replace: true });
       return;
     }
+
     setError('');
     setLoading(true);
+    
     try {
+      // Submit license verification with JWT token
       const payload = {
-        name: step1.businessName,
-        phno: step1.phone,
-        email: step1.email,
-        pass: step1.password,
-        add: step1.address,
-        closeat: step1.closingTime
+        licno: formData.foodLicenseNumber,
+        lictype: formData.licenseType,
+        expire: formData.expiryDate
       };
-      await axios.post(getApiUrl('/api/donor/register'), payload);
-      if (onSubmit) onSubmit({ ...step1, ...formData });
-      navigate('/donor/login');
+
+      const response = await axios.post(
+        getApiUrl('/api/donor/verify'),
+        payload,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (response.data.success) {
+        // Clear token from localStorage (optional - keep it for auto-login)
+        // localStorage.removeItem('donorToken');
+        
+        console.log('License verification completed:', response.data);
+        
+        if (onSubmit) onSubmit({ ...step1, ...formData });
+        
+        // Navigate to login
+        navigate('/donor/login', { 
+          state: { message: 'Registration complete! Please log in to continue.' }
+        });
+      } else {
+        setError('License verification failed. Please try again.');
+      }
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Registration failed';
+      const msg = err.response?.data?.message || err.message || 'Verification failed';
       setError(msg);
+      console.error('Verification error:', err);
     } finally {
       setLoading(false);
     }

@@ -2,10 +2,16 @@ import { registerDonorService, getAllDonorsService } from '../services/donor.ser
 
 export const registerDonor = async (req, res) => {
   try {
-    const donor = await registerDonorService(req.body);
-    res.status(201).json({ success: true, data: donor });
+    const { donor, token } = await registerDonorService(req.body);
+    res.status(201).json({ 
+      success: true, 
+      data: donor,
+      token,
+      message: 'Donor registered successfully. Please complete license verification.' 
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    const statusCode = error.message === 'Email already registered' ? 400 : 500;
+    res.status(statusCode).json({ success: false, message: error.message });
   }
 };
 
