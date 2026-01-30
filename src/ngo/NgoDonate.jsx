@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import './App.css';
-import DonorHeader from './DonorHeader';
-import DonorFooter from './DonorFooter';
+import '../App.css';
+import NgoHeader from './NgoHeader';
+import NgoFooter from './NgoFooter';
 
-function DonorDonate({ onSearchStart, onLogout }) {
+function NgoDonate({ onSearchStart, onLogout }) {
   const [form, setForm] = useState({
     foodName: '',
     dietaryType: '',
@@ -43,7 +43,7 @@ function DonorDonate({ onSearchStart, onLogout }) {
     <div className="bg-background-light dark:bg-background-dark min-h-screen text-[#131613] dark:text-white">
       <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
         <div className="layout-container flex h-full grow flex-col">
-          <DonorHeader onLogout={onLogout} />
+          <NgoHeader onLogout={onLogout} />
 
           <main className="px-4 md:px-40 flex flex-1 justify-center py-10">
             <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
@@ -61,7 +61,7 @@ function DonorDonate({ onSearchStart, onLogout }) {
 
               {/* Form Container */}
               <form
-                className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-primary/10 overflow-hidden"
+                className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-ngo-blue/10 overflow-hidden"
                 onSubmit={handleSubmit}
               >
                 {/* SectionHeader: Food Classification */}
@@ -78,7 +78,7 @@ function DonorDonate({ onSearchStart, onLogout }) {
                           name="foodName"
                           value={form.foodName}
                           onChange={handleChange}
-                          className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#131613] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 placeholder:text-zinc-400 p-[15px] text-base font-normal leading-normal"
+                          className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#131613] dark:text-white focus:outline-0 focus:ring-2 focus:ring-ngo-blue/20 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 h-14 placeholder:text-zinc-400 p-[15px] text-base font-normal leading-normal"
                           placeholder="e.g., Vegetable Biryani or Penne Pasta"
                         />
                       </label>
@@ -86,7 +86,7 @@ function DonorDonate({ onSearchStart, onLogout }) {
                     <div className="md:col-span-1">
                       <p className="text-[#131613] dark:text-zinc-200 text-base font-medium leading-normal pb-2">Dietary Type</p>
                       <div className="flex h-14 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1.5">
-                        <label className="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-white dark:has-[:checked]:bg-zinc-700 has-[:checked]:shadow-sm has-[:checked]:text-primary text-zinc-500 text-sm font-bold leading-normal transition-all">
+                        <label className="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-white dark:has-[:checked]:bg-zinc-700 has-[:checked]:shadow-sm has-[:checked]:text-ngo-blue text-zinc-500 text-sm font-bold leading-normal transition-all">
                           <span className="truncate flex items-center gap-1">
                             <span className="material-symbols-outlined text-sm">energy_savings_leaf</span> Veg
                           </span>
@@ -173,7 +173,7 @@ function DonorDonate({ onSearchStart, onLogout }) {
                             checked={form.storage === 'hot'}
                             onChange={() => handleRadioChange('storage', 'hot')}
                           />
-                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-primary peer-checked:bg-primary/5 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-primary transition-all">
+                          <div className="flex items-center justify-center gap-2 h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 peer-checked:border-ngo-blue peer-checked:bg-ngo-blue/5 cursor-pointer text-zinc-600 dark:text-zinc-400 peer-checked:text-ngo-blue transition-all">
                             <span className="material-symbols-outlined">mode_heat</span>
                             <span className="font-bold">Hot Storage</span>
                           </div>
@@ -207,7 +207,7 @@ function DonorDonate({ onSearchStart, onLogout }) {
                         Dairy
                       </button>
                       <button
-                        className="px-5 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-bold"
+                        className="px-5 py-2 rounded-full border border-ngo-blue/30 bg-ngo-blue/10 text-ngo-blue text-sm font-bold"
                         type="button"
                       >
                         Nuts
@@ -243,7 +243,7 @@ function DonorDonate({ onSearchStart, onLogout }) {
                   <div className="pt-4">
                     <div className="flex items-center justify-between mb-3">
                       <p className="text-[#131613] dark:text-zinc-200 text-base font-bold leading-normal">Pickup Location</p>
-                      <span className="flex items-center gap-1 text-primary text-sm font-bold">
+                      <span className="flex items-center gap-1 text-ngo-blue text-sm font-bold">
                         <span className="material-symbols-outlined text-base">location_on</span>
                         Auto-detected
                       </span>
@@ -258,27 +258,27 @@ function DonorDonate({ onSearchStart, onLogout }) {
                         }}
                       ></div>
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="bg-primary text-white p-3 rounded-full shadow-lg">
+                        <div className="bg-ngo-blue text-white p-3 rounded-full shadow-lg">
                           <span className="material-symbols-outlined text-3xl">location_on</span>
                         </div>
                       </div>
                       <div className="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-zinc-900/95 p-3 rounded-lg shadow-md border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                         <p className="text-sm font-medium">123 Culinary Ave, Midtown Kitchen</p>
-                        <button className="text-primary text-xs font-bold underline">Adjust Location</button>
+                        <button className="text-ngo-blue text-xs font-bold underline">Adjust Location</button>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Footer Actions */}
-                <div className="flex flex-col md:flex-row items-center justify-end gap-4 p-8 bg-zinc-50 dark:bg-zinc-800/50 border-t border-primary/10">
+                <div className="flex flex-col md:flex-row items-center justify-end gap-4 p-8 bg-zinc-50 dark:bg-zinc-800/50 border-t border-ngo-blue/10">
                   <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
                     <button
                       type="submit"
                       disabled={!isFormComplete}
                       className={`flex min-w-[200px] items-center justify-center overflow-hidden rounded-full h-14 px-8 text-base font-black leading-normal tracking-[0.015em] shadow-lg transition-all ${
                         isFormComplete
-                          ? 'bg-primary text-white cursor-pointer hover:brightness-95'
+                          ? 'bg-ngo-blue text-white cursor-pointer hover:brightness-95'
                           : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                       }`}
                     >
@@ -289,11 +289,11 @@ function DonorDonate({ onSearchStart, onLogout }) {
               </form>
 
               {/* Additional Help Info */}
-              <div className="mt-8 flex items-start gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                <span className="material-symbols-outlined text-primary">info</span>
+              <div className="mt-8 flex items-start gap-4 p-4 rounded-xl bg-ngo-blue/5 border border-ngo-blue/20">
+                <span className="material-symbols-outlined text-ngo-blue">info</span>
                 <div>
-                  <p className="text-sm font-bold text-primary">Need urgent pickup?</p>
-                  <p className="text-xs text-primary/80">
+                  <p className="text-sm font-bold text-ngo-blue">Need urgent pickup?</p>
+                  <p className="text-xs text-ngo-blue/80">
                     Submit your request and our nearest NGO partner will be notified within 2 minutes.
                   </p>
                 </div>
@@ -301,12 +301,12 @@ function DonorDonate({ onSearchStart, onLogout }) {
             </div>
           </main>
 
-          <DonorFooter />
+          <NgoFooter />
         </div>
       </div>
     </div>
   );
 }
 
-export default DonorDonate;
+export default NgoDonate;
 

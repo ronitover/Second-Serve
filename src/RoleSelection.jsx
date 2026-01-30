@@ -14,7 +14,7 @@ function RoleSelection() {
     if (selectedRole === 'donor') {
       navigate('/donor/auth');
     } else if (selectedRole === 'ngo') {
-      console.log('Selected role:', selectedRole);
+      navigate('/ngo/auth');
     }
   };
 

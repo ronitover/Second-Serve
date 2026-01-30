@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import './App.css';
-import DonorHeader from './DonorHeader';
-import DonorFooter from './DonorFooter';
+import '../App.css';
+import NgoHeader from './NgoHeader';
+import NgoFooter from './NgoFooter';
 
-function DonorSearch({ onMatchFound, onLogout }) {
+function NgoSearch({ onMatchFound, onLogout }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onMatchFound) {
@@ -14,18 +14,18 @@ function DonorSearch({ onMatchFound, onLogout }) {
   }, [onMatchFound]);
   return (
     <div className="bg-background-light dark:bg-background-dark font-display text-[#131613] dark:text-[#f1f3f1] min-h-screen flex flex-col">
-      <DonorHeader onLogout={onLogout} />
+      <NgoHeader onLogout={onLogout} />
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-12">
         <div className="max-w-[800px] w-full flex flex-col items-center">
           {/* Central Animation Area */}
           <div className="relative flex items-center justify-center mb-12 h-64 w-64">
-            <div className="absolute inset-0 bg-primary/20 rounded-full animate-pulse-ring"></div>
-            <div className="absolute inset-0 bg-primary/10 rounded-full animate-pulse-ring delay-1000"></div>
-            <div className="absolute inset-0 bg-primary/5 rounded-full animate-pulse-ring delay-2000"></div>
-            <div className="relative z-10 bg-white dark:bg-background-dark shadow-2xl rounded-full p-8 border border-primary/10">
+            <div className="absolute inset-0 bg-ngo-blue/20 rounded-full animate-pulse-ring"></div>
+            <div className="absolute inset-0 bg-ngo-blue/10 rounded-full animate-pulse-ring delay-1000"></div>
+            <div className="absolute inset-0 bg-ngo-blue/5 rounded-full animate-pulse-ring delay-2000"></div>
+            <div className="relative z-10 bg-white dark:bg-background-dark shadow-2xl rounded-full p-8 border border-ngo-blue/10">
               <span
-                className="material-symbols-outlined text-primary text-6xl select-none"
+                className="material-symbols-outlined text-ngo-blue text-6xl select-none"
                 style={{ fontVariationSettings: "'FILL' 1" }}
               >
                 volunteer_activism
@@ -45,13 +45,13 @@ function DonorSearch({ onMatchFound, onLogout }) {
           </div>
 
           {/* Donation Summary Card */}
-          <div className="w-full max-w-[540px] bg-white dark:bg-background-dark/30 border border-primary/10 rounded-xl overflow-hidden shadow-sm mb-12">
+          <div className="w-full max-w-[540px] bg-white dark:bg-background-dark/30 border border-ngo-blue/10 rounded-xl overflow-hidden shadow-sm mb-12">
             <div className="flex items-center gap-6 p-6">
               <div className="flex-[2_2_0px] flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
                     <span className="size-2 bg-amber-500 rounded-full animate-pulse"></span>
-                    <p className="text-primary font-bold text-xs tracking-widest uppercase">Pending Match</p>
+                    <p className="text-ngo-blue font-bold text-xs tracking-widest uppercase">Pending Match</p>
                   </div>
                   <p className="text-[#131613] dark:text-white text-xl font-bold leading-tight">15kg Prepared Meals</p>
                   <p className="text-[#6b806c] dark:text-[#a1b0a1] text-sm font-normal">
@@ -59,7 +59,7 @@ function DonorSearch({ onMatchFound, onLogout }) {
                   </p>
                 </div>
                 <div className="flex gap-3">
-                  <button className="flex items-center justify-center rounded-full h-9 px-5 bg-background-light dark:bg-white/10 text-[#131613] dark:text-white text-sm font-medium transition-all hover:bg-primary/10">
+                  <button className="flex items-center justify-center rounded-full h-9 px-5 bg-background-light dark:bg-white/10 text-[#131613] dark:text-white text-sm font-medium transition-all hover:bg-ngo-blue/10">
                     <span className="truncate">Edit Details</span>
                   </button>
                   <button className="flex items-center justify-center rounded-full h-9 px-5 text-red-600 dark:text-red-400 text-sm font-medium transition-all hover:bg-red-50 dark:hover:bg-red-950/30">
@@ -82,7 +82,7 @@ function DonorSearch({ onMatchFound, onLogout }) {
           <div className="w-full max-w-[800px] @container">
             <div className="@[480px]:px-4">
               <div
-                className="w-full relative h-[180px] bg-center bg-no-repeat bg-cover flex flex-col justify-end overflow-hidden rounded-xl border border-primary/10 grayscale opacity-60"
+                className="w-full relative h-[180px] bg-center bg-no-repeat bg-cover flex flex-col justify-end overflow-hidden rounded-xl border border-ngo-blue/10 grayscale opacity-60"
                 data-alt="Abstract map view of a city area"
                 data-location="San Francisco"
                 style={{
@@ -93,8 +93,8 @@ function DonorSearch({ onMatchFound, onLogout }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-background-light/80 dark:from-background-dark/80 to-transparent"></div>
                 <div className="relative p-4 flex items-center justify-center">
                   <div className="flex items-center gap-2 bg-white/90 dark:bg-background-dark/90 px-4 py-2 rounded-full shadow-sm">
-                    <span className="material-symbols-outlined text-primary text-sm">location_on</span>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    <span className="material-symbols-outlined text-ngo-blue text-sm">location_on</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-ngo-blue">
                       Scanning area: Downtown District
                     </span>
                   </div>
@@ -105,10 +105,10 @@ function DonorSearch({ onMatchFound, onLogout }) {
         </div>
       </main>
 
-      <DonorFooter />
+      <NgoFooter />
     </div>
   );
 }
 
-export default DonorSearch;
+export default NgoSearch;
 

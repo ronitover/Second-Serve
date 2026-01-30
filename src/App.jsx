@@ -1,15 +1,25 @@
 import { useNavigate, Routes, Route } from 'react-router-dom';
 import './App.css';
 import RoleSelection from './RoleSelection';
-import DonorAuth from './DonorAuth';
-import DonorRegistration from './DonorRegistration';
-import DonorRegistrationStep2 from './DonorRegistrationStep2';
-import DonorLogin from './DonorLogin';
-import DonorDashboard from './DonorDashboard';
-import DonorDonate from './DonorDonate';
-import DonorSearch from './DonorSearch';
-import DonorMatch from './DonorMatch';
-import DonorDeliverySuccess from './DonorDeliverySuccess';
+import DonorAuth from './donor/DonorAuth';
+import DonorRegistration from './donor/DonorRegistration';
+import DonorRegistrationStep2 from './donor/DonorRegistrationStep2';
+import DonorLogin from './donor/DonorLogin';
+import DonorDashboard from './donor/DonorDashboard';
+import DonorDonate from './donor/DonorDonate';
+import DonorSearch from './donor/DonorSearch';
+import DonorMatch from './donor/DonorMatch';
+import DonorDeliverySuccess from './donor/DonorDeliverySuccess';
+import NgoAuth from './ngo/NgoAuth';
+import NgoRegistration from './ngo/NgoRegistration';
+import NgoRegistrationStep2 from './ngo/NgoRegistrationStep2';
+import NgoLogin from './ngo/NgoLogin';
+import NgoDashboard from './ngo/NgoDashboard';
+import NgoDonate from './ngo/NgoDonate';
+import NgoSearch from './ngo/NgoSearch';
+import NgoMatch from './ngo/NgoMatch';
+import NgoDeliverySuccess from './ngo/NgoDeliverySuccess';
+import NgoRouteApproval from './ngo/NgoRouteApproval';
 
 function App() {
   const navigate = useNavigate();
@@ -91,6 +101,83 @@ function App() {
           onDonateAgain={() => navigate('/donor/donate')}
           onViewHistory={() => navigate('/donor/dashboard')}
           onLogout={() => navigate('/donor/login')}
+        />
+      } />
+
+      {/* NGO flow (cloned from donor – customize later) */}
+      <Route path="/ngo/auth" element={
+        <NgoAuth
+          onBack={() => navigate('/')}
+          onCreateAccount={() => navigate('/ngo/login')}
+          onLogin={() => navigate('/ngo/login')}
+        />
+      } />
+      <Route path="/ngo/login" element={
+        <NgoLogin
+          onBack={() => navigate('/ngo/auth')}
+          onSignUp={() => navigate('/ngo/register')}
+          onLoginSuccess={() => navigate('/ngo/dashboard')}
+        />
+      } />
+      <Route path="/ngo/register" element={
+        <NgoRegistration
+          onBack={() => navigate('/ngo/auth')}
+          onNext={(formData) => {
+            console.log('NGO Registration Step 1 completed:', formData);
+            navigate('/ngo/register/step2');
+          }}
+          onGoToLogin={() => navigate('/ngo/login')}
+        />
+      } />
+      <Route path="/ngo/register/step2" element={
+        <NgoRegistrationStep2
+          onBack={() => navigate('/ngo/register')}
+          onSubmit={(formData) => {
+            console.log('NGO Registration Step 2 completed:', formData);
+            navigate('/ngo/login');
+          }}
+        />
+      } />
+      <Route path="/ngo/dashboard" element={
+        <NgoDashboard
+          onStartDonation={() => navigate('/ngo/donate')}
+          onLogout={() => navigate('/ngo/login')}
+          onAcceptRequest={() => navigate('/ngo/route-approval')}
+        />
+      } />
+      <Route path="/ngo/route-approval" element={
+        <NgoRouteApproval
+          onLogout={() => navigate('/ngo/login')}
+          onBackToDashboard={() => navigate('/ngo/dashboard')}
+          onApprove={() => navigate('/ngo/dashboard')}
+        />
+      } />
+      <Route path="/ngo/donate" element={
+        <NgoDonate
+          onSearchStart={(formData) => {
+            console.log('NGO donation form submitted:', formData);
+            navigate('/ngo/search');
+          }}
+          onLogout={() => navigate('/ngo/login')}
+        />
+      } />
+      <Route path="/ngo/search" element={
+        <NgoSearch
+          onMatchFound={() => navigate('/ngo/match')}
+          onLogout={() => navigate('/ngo/login')}
+        />
+      } />
+      <Route path="/ngo/match" element={
+        <NgoMatch
+          onDeliveryComplete={() => navigate('/ngo/success')}
+          onLogout={() => navigate('/ngo/login')}
+        />
+      } />
+      <Route path="/ngo/success" element={
+        <NgoDeliverySuccess
+          onDonateAgain={() => navigate('/ngo/donate')}
+          onViewHistory={() => navigate('/ngo/dashboard')}
+          onLogout={() => navigate('/ngo/login')}
         />
       } />
     </Routes>
