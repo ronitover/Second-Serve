@@ -1,1 +1,0 @@
-So basically , UI is done. Even Backend authentication of NGO and Donor with Add Volunteer details in NGO Registration. The only thing is now we have to integrate Backend into Frontend. Backend is inside the backend file and all frontend files are inside Kairos file. Help me to integrate all the authentication apis.
