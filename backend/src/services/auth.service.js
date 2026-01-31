@@ -30,7 +30,13 @@ export const loginService = async (email, password) => {
   const isMatch = await comparePassword(password, donor.pass);
   if (!isMatch) throw new Error('Invalid credentials');
 
-  const token = generateToken({ id: donor.id, email: donor.email });
+  // Include donor_id in JWT token (same as registration)
+  const token = generateToken({ 
+    id: donor.id, 
+    donor_id: donor.donor_id,
+    email: donor.email,
+    role: 'donor'
+  });
 
   return { donor, token };
 };

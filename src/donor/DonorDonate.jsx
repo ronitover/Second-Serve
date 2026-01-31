@@ -278,7 +278,13 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isFormComplete) return;
+    console.log('🔵 Submit button clicked!');
+    console.log('🔵 Form complete:', isFormComplete);
+    
+    if (!isFormComplete) {
+      console.log('❌ Form incomplete, returning early');
+      return;
+    }
 
     setSubmitError('');
     setSubmitting(true);
@@ -286,6 +292,9 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
     try {
       // Get JWT token from localStorage
       const token = localStorage.getItem('donorToken');
+      console.log('🔵 JWT Token exists:', !!token);
+      console.log('🔵 Token value:', token ? token.substring(0, 50) + '...' : 'null');
+      
       if (!token) {
         setSubmitError('Please log in to continue.');
         setSubmitting(false);
@@ -310,6 +319,9 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
         pickupLng: form.pickupLng ?? null,
       };
 
+      console.log('🔵 Payload:', payload);
+      console.log('🔵 API URL:', getApiUrl('/api/donation/create'));
+
       // Call API to save donation
       const response = await axios.post(
         getApiUrl('/api/donation/create'),
@@ -320,12 +332,21 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
           }
         }
       );
+      
+      console.log('✅ API Response:', response.data);
 
       if (response.data.success) {
-        console.log('Donation created successfully:', response.data.data);
+        console.log('✅ Donation created successfully!');
+        console.log('✅ Response data:', response.data.data);
         
         // Handle multiple donations (array) or single donation (backward compatibility)
         const donations = Array.isArray(response.data.data) ? response.data.data : [response.data.data];
+        
+        console.log('✅ Number of donations created:', donations.length);
+        console.log('✅ Donation IDs:', donations.map(d => d.id));
+        
+        // Show success message briefly before navigating
+        alert(`Success! Created ${donations.length} donation(s) in database.\nDonation IDs: ${donations.map(d => d.id).join(', ')}`);
         
         // Store donation data and IDs for later use (search/match flow)
         const donationWithPayload = {
@@ -343,11 +364,14 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
         setSubmitError('Failed to create donation. Please try again.');
       }
     } catch (err) {
+      console.error('❌ Donation submission error:', err);
+      console.error('❌ Error response:', err.response?.data);
+      console.error('❌ Error message:', err.message);
       const msg = err.response?.data?.message || err.message || 'Failed to submit donation';
       setSubmitError(msg);
-      console.error('Donation submission error:', err);
     } finally {
       setSubmitting(false);
+      console.log('🔵 Submitting state set to false');
     }
   };
 
