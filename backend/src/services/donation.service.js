@@ -68,6 +68,36 @@ export const createDonationService = async (data, donorId) => {
 
   if (error) throw error;
 
+  // Create pending match rows for all NGOs (first-come-first-serve)
+  const { data: ngos, error: ngoError } = await supabase
+    .from('ngo_register')
+    .select('ngo_id');
+
+  if (ngoError) {
+    console.error('Failed to fetch NGOs for matches:', ngoError.message || ngoError);
+  }
+  if (!ngoError && Array.isArray(ngos) && ngos.length > 0) {
+    const ngoIds = ngos
+      .map((ngo) => ngo?.ngo_id)
+      .filter((id) => id != null);
+    if (ngoIds.length > 0) {
+      const rows = donations
+        .flatMap((donation) => ngoIds.map((ngoId) => ({
+          donation_id: donation.id,
+          ngo_id: ngoId,
+          status: 'pending'
+        })));
+      if (rows.length > 0) {
+        const { error: matchInsertError } = await supabase
+          .from('donation_matches')
+          .insert(rows);
+        if (matchInsertError) {
+          console.error('Failed to create donation matches:', matchInsertError.message || matchInsertError);
+        }
+      }
+    }
+  }
+
   return donations;
 };
 

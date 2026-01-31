@@ -96,7 +96,7 @@ function App() {
         <DonorSearch
           onBack={() => navigate('/donor/donate')}
           onCancelSearch={() => navigate('/donor/dashboard')}
-          onMatchFound={() => navigate('/donor/match')}
+          onMatchFound={(matchData) => navigate('/donor/match', { state: { matchData } })}
           onLogout={() => navigate('/donor/login')}
         />
       } />

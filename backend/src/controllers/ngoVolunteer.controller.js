@@ -2,7 +2,7 @@ import { addNgoVolunteersService } from '../services/ngoVolunteer.service.js';
 
 export const addNgoVolunteers = async (req, res) => {
   try {
-    const ngo_id = req.user.ngo_reg_id; // ✅ matches FK
+    const ngo_id = req.user.ngo_id; // matches FK
     const { volunteers } = req.body;
 
     if (!ngo_id) {

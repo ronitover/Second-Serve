@@ -1,4 +1,5 @@
 import { useMemo, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
@@ -10,6 +11,12 @@ function generateOtp() {
 const DELIVERY_SUCCESS_DELAY_MS = 60 * 1000; // 1 minute after match/tracking
 
 function DonorMatch({ onBack, onDeliveryComplete, onLogout }) {
+  const location = useLocation();
+  const matchData = location.state?.matchData;
+  const ngo = matchData?.ngo;
+  const volunteer = matchData?.volunteer;
+  const ngoName = ngo?.ngo_name || ngo?.name || 'Helping Hearts';
+  const volunteerName = volunteer?.volunteer_name || volunteer?.name || 'Rahul Sharma';
   const otp = useMemo(() => generateOtp(), []);
 
   useEffect(() => {
@@ -42,7 +49,7 @@ function DonorMatch({ onBack, onDeliveryComplete, onLogout }) {
                 <div className="flex flex-col gap-2">
                   <h1 className="text-[#131613] dark:text-white text-4xl font-black tracking-tight">NGO Partner Found!</h1>
                   <p className="text-gray-600 dark:text-gray-400 text-lg">
-                    Helping Hearts NGO is on the way to collect your surplus food.
+                    {ngoName} is on the way to collect your surplus food.
                   </p>
                 </div>
                 <div className="bg-primary/10 border border-primary/20 px-6 py-3 rounded-xl flex items-center gap-3">
@@ -72,7 +79,7 @@ function DonorMatch({ onBack, onDeliveryComplete, onLogout }) {
                       </div>
                       <div>
                         <div className="flex items-center gap-1">
-                          <h3 className="text-lg font-bold">Helping Hearts</h3>
+                          <h3 className="text-lg font-bold">{ngoName}</h3>
                           <span className="material-symbols-outlined text-blue-500 text-sm">verified</span>
                         </div>
                         <p className="text-sm text-gray-500">Verified Partner since 2021</p>
@@ -93,7 +100,7 @@ function DonorMatch({ onBack, onDeliveryComplete, onLogout }) {
                             }}
                           ></div>
                           <div>
-                            <p className="font-bold">Rahul Sharma</p>
+                            <p className="font-bold">{volunteerName}</p>
                             <p className="text-sm text-gray-500">4.9 ★ (120+ pick-ups)</p>
                           </div>
                         </div>
@@ -227,4 +234,3 @@ function DonorMatch({ onBack, onDeliveryComplete, onLogout }) {
 }
 
 export default DonorMatch;
-

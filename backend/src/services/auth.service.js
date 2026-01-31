@@ -59,9 +59,9 @@ export const ngoLoginService = async (email, password) => {
   }
 
   const token = generateToken({
-  ngo_reg_id: ngo.ngo_reg_id, 
-  role: 'ngo'
-});
+    ngo_id: ngo.ngo_id,
+    role: 'ngo'
+  });
 
 
 

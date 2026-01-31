@@ -215,7 +215,27 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
     setSelectedVolunteerId(null);
     setShowAssignModal(true);
   };
-  const handleAssignConfirm = () => {
+  const handleAssignConfirm = async () => {
+    const token = localStorage.getItem('ngoToken');
+    if (!token) {
+      setRouteError('NGO token missing. Please log in again.');
+      return;
+    }
+    if (!effectiveRouteData.donationId) {
+      setRouteError('Donation not found for approval.');
+      return;
+    }
+    try {
+      await axios.post(
+        getApiUrl('/api/matching/accept'),
+        { donationId: effectiveRouteData.donationId },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (e) {
+      const msg = e.response?.data?.message || 'Failed to accept donation';
+      setRouteError(msg);
+      return;
+    }
     setShowAssignModal(false);
     setSelectedVolunteerId(null);
     if (onApprove) onApprove();

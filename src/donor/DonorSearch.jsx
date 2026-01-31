@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import axios from 'axios';
 import '../App.css';
 import DonorHeader from './DonorHeader';
 import DonorFooter from './DonorFooter';
+import { getApiUrl } from '../config/api';
 
 function DonorSearch({ onBack, onCancelSearch, onMatchFound, onLogout }) {
   const location = useLocation();
   const donationData = location.state?.donationData;
   const [matchingResults, setMatchingResults] = useState(null);
+  const pollingRef = useRef(false);
 
   useEffect(() => {
     if (donationData?.matchingResults) {
@@ -17,13 +20,36 @@ function DonorSearch({ onBack, onCancelSearch, onMatchFound, onLogout }) {
   }, [donationData]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (onMatchFound) {
-        onMatchFound();
+    const donationId = donationData?.donationIds?.[0] || donationData?.donations?.[0]?.id;
+    if (!donationId) return;
+    const token = localStorage.getItem('donorToken');
+    if (!token) return;
+
+    let intervalId = null;
+    const pollStatus = async () => {
+      if (pollingRef.current) return;
+      pollingRef.current = true;
+      try {
+        const res = await axios.get(
+          getApiUrl(`/api/matching/status/${donationId}`),
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (res.data?.success && res.data.data?.status === 'accepted') {
+          if (onMatchFound) onMatchFound(res.data.data);
+        }
+      } catch (e) {
+        // Silent retry
+      } finally {
+        pollingRef.current = false;
       }
-    }, 4000);
-    return () => clearTimeout(timer);
-  }, [onMatchFound]);
+    };
+
+    pollStatus();
+    intervalId = setInterval(pollStatus, 5000);
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [donationData, onMatchFound]);
   return (
     <div className="bg-background-light dark:bg-background-dark font-display text-[#131613] dark:text-[#f1f3f1] min-h-screen flex flex-col">
       <DonorHeader onLogout={onLogout} onBack={onBack} />
@@ -135,4 +161,3 @@ function DonorSearch({ onBack, onCancelSearch, onMatchFound, onLogout }) {
 }
 
 export default DonorSearch;
-

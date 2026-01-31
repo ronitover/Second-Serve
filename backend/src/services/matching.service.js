@@ -38,6 +38,19 @@ const calculateDistance = async (origin, destination) => {
  * Calculate expiry time based on time_cooked and expiry_window
  */
 const calculateExpiryInfo = (timeCooked, expiryWindow) => {
+  if (!timeCooked || typeof timeCooked !== 'string') {
+    return {
+      cookedTime: null,
+      expiryTime: null,
+      expiryHours: 0,
+      remainingMinutes: 0,
+      remainingHours: 0,
+      remainingMins: 0,
+      isExpired: true,
+      urgencyLevel: 'high'
+    };
+  }
+
   // Parse time_cooked (format: "14:30:00")
   const [hours, minutes] = timeCooked.split(':').map(Number);
   
@@ -47,7 +60,7 @@ const calculateExpiryInfo = (timeCooked, expiryWindow) => {
   
   // Parse expiry window (e.g., "4 Hours", "8+ Hours")
   let expiryHours = 4; // default
-  const match = expiryWindow.match(/(\d+)/);
+  const match = typeof expiryWindow === 'string' ? expiryWindow.match(/(\d+)/) : null;
   if (match) {
     expiryHours = parseInt(match[1]);
   }
@@ -73,6 +86,38 @@ const calculateExpiryInfo = (timeCooked, expiryWindow) => {
     urgencyLevel: remainingMinutes < 60 ? 'high' : remainingMinutes < 120 ? 'medium' : 'low'
   };
 };
+
+const getNgoId = (ngo) => ngo?.ngo_id ?? null;
+
+const createMatchRows = async (donationId, ngos) => {
+  if (!donationId || !Array.isArray(ngos) || ngos.length === 0) return;
+  const ngoIds = ngos.map(getNgoId).filter((id) => id != null);
+  if (ngoIds.length === 0) return;
+
+  const { data: existing, error: existingError } = await supabase
+    .from('donation_matches')
+    .select('ngo_id')
+    .eq('donation_id', donationId)
+    .in('ngo_id', ngoIds);
+
+  if (existingError) throw existingError;
+
+  const existingSet = new Set((existing || []).map((row) => row.ngo_id));
+  const rows = ngoIds
+    .filter((ngoId) => !existingSet.has(ngoId))
+    .map((ngoId) => ({
+      donation_id: donationId,
+      ngo_id: ngoId,
+      status: 'pending'
+    }));
+
+  if (rows.length === 0) return;
+  const { error } = await supabase
+    .from('donation_matches')
+    .insert(rows);
+  if (error) throw error;
+};
+
 
 /**
  * Find nearby NGOs for a donation with distance and expiry info
@@ -146,6 +191,13 @@ export const findNearbyNgosService = async (donationId) => {
     return distanceKm <= 50 && travelTime < expiryInfo.remainingMinutes;
   });
 
+  // Persist match notifications for all NGOs (first-come-first-serve)
+  try {
+    await createMatchRows(donationId, sortedNgos);
+  } catch (error) {
+    console.error('Failed to create match rows:', error.message);
+  }
+
   return {
     donation,
     expiryInfo,
@@ -159,30 +211,79 @@ export const findNearbyNgosService = async (donationId) => {
 /**
  * Get all pending donations for an NGO with expiry info
  */
-export const getPendingDonationsForNgoService = async (ngoRegId) => {
-  // Get NGO details
-  const { data: ngo, error: ngoError } = await supabase
-    .from('ngo_register')
-    .select('*')
-    .eq('ngo_reg_id', ngoRegId)
-    .single();
+const resolveNgo = async (ngoIdentifier) => {
+  const query = supabase.from('ngo_register').select('*');
+  if (ngoIdentifier && typeof ngoIdentifier === 'object' && ngoIdentifier.ngo_id != null) {
+    return query.eq('ngo_id', ngoIdentifier.ngo_id).single();
+  }
+  return query.eq('ngo_id', ngoIdentifier).single();
+};
+
+export const getPendingDonationsForNgoService = async (ngoIdentifier) => {
+  // Get NGO details by ngo_id
+  const { data: ngo, error: ngoError } = await resolveNgo(ngoIdentifier);
 
   if (ngoError || !ngo) {
     throw new Error('NGO not found');
   }
 
-  // Get all donations with donor information (join with donor_register)
+  // Fetch pending match rows for this NGO
+  const ngoId = getNgoId(ngo);
+  if (ngoId == null) {
+    throw new Error('NGO not found');
+  }
+
+  const { data: matchRows, error: matchError } = await supabase
+    .from('donation_matches')
+    .select('donation_id')
+    .eq('ngo_id', ngoId)
+    .eq('status', 'pending');
+
+  if (matchError) {
+    throw new Error('Failed to fetch matches');
+  }
+
+  const donationIds = (matchRows || []).map((m) => m.donation_id);
+  if (donationIds.length === 0) {
+    return {
+      ngo,
+      donations: [],
+      totalDonations: 0,
+      activeDonations: 0,
+      expiredCount: 0
+    };
+  }
+
+  // Get matched donations (avoid join dependency on FK)
   const { data: donations, error: donationsError } = await supabase
     .from('donor_donate')
-    .select(`
-      *,
-      donor_register!inner(name, add)
-    `)
+    .select('*')
+    .in('id', donationIds)
     .order('created_at', { ascending: false });
 
   if (donationsError) {
     throw new Error('Failed to fetch donations');
   }
+
+  // Fetch donor details (supports donor_id or id linkage)
+  const donorIds = Array.from(new Set((donations || []).map((d) => d.donor_id).filter((id) => id != null)));
+  let donors = [];
+  if (donorIds.length > 0) {
+    const { data: donorsByDonorId } = await supabase
+      .from('donor_register')
+      .select('*')
+      .in('donor_id', donorIds);
+    const { data: donorsById } = await supabase
+      .from('donor_register')
+      .select('*')
+      .in('id', donorIds);
+    donors = [
+      ...(donorsByDonorId || []),
+      ...(donorsById || [])
+    ];
+  }
+  const donorByDonorId = new Map(donors.map((d) => [d.donor_id, d]));
+  const donorById = new Map(donors.map((d) => [d.id, d]));
 
   // Calculate distance and expiry for each donation
   const donationsWithInfo = await Promise.all(
@@ -194,10 +295,12 @@ export const getPendingDonationsForNgoService = async (ngoRegId) => {
         distance = await calculateDistance(donation.location, ngo.address);
       }
 
+      const donorRecord = donorByDonorId.get(donation.donor_id) || donorById.get(donation.donor_id) || null;
+
       return {
         ...donation,
-        donorName: donation.donor_register?.name || 'Unknown Donor', // Extract donor name
-        donorAddress: donation.donor_register?.add || donation.location, // Extract donor address
+        donorName: donorRecord?.name || 'Unknown Donor', // Extract donor name
+        donorAddress: donorRecord?.add || donation.location, // Extract donor address
         expiryInfo,
         distance,
         canPickup: distance ? distance.durationMinutes < expiryInfo.remainingMinutes : false
@@ -220,5 +323,119 @@ export const getPendingDonationsForNgoService = async (ngoRegId) => {
     totalDonations: donations.length,
     activeDonations: activeDonations.length,
     expiredCount: donations.length - activeDonations.length
+  };
+};
+
+export const acceptDonationMatchService = async (donationId, ngoIdentifier) => {
+  const { data: ngo, error: ngoError } = await resolveNgo(ngoIdentifier);
+  if (ngoError || !ngo) {
+    throw new Error('NGO not found');
+  }
+  const ngoId = getNgoId(ngo);
+  if (ngoId == null) {
+    throw new Error('NGO not found');
+  }
+
+  // Check if already accepted by any NGO
+  const { data: existingAccepted, error: acceptedError } = await supabase
+    .from('donation_matches')
+    .select('*')
+    .eq('donation_id', donationId)
+    .eq('status', 'accepted')
+    .maybeSingle();
+
+  if (acceptedError) throw acceptedError;
+  if (existingAccepted) {
+    throw new Error('Donation already accepted');
+  }
+
+  // Ensure match row exists for this NGO
+  const { data: existingMatch, error: matchLookupError } = await supabase
+    .from('donation_matches')
+    .select('*')
+    .eq('donation_id', donationId)
+    .eq('ngo_id', ngoId)
+    .maybeSingle();
+
+  if (matchLookupError) throw matchLookupError;
+
+  let matchRow = existingMatch;
+  if (!matchRow) {
+    const { data: inserted, error: insertError } = await supabase
+      .from('donation_matches')
+      .insert([{
+        donation_id: donationId,
+        ngo_id: ngoId,
+        status: 'pending'
+      }])
+      .select()
+      .single();
+    if (insertError) throw insertError;
+    matchRow = inserted;
+  }
+
+  // Accept this match
+  const { data: acceptedMatch, error: updateError } = await supabase
+    .from('donation_matches')
+    .update({
+      status: 'accepted',
+      accepted_at: new Date().toISOString()
+    })
+    .eq('id', matchRow.id)
+    .select()
+    .single();
+
+  if (updateError) throw updateError;
+
+  // Reject other pending matches for this donation
+  await supabase
+    .from('donation_matches')
+    .update({ status: 'rejected' })
+    .eq('donation_id', donationId)
+    .neq('ngo_id', matchRow.ngo_id);
+
+  return acceptedMatch;
+};
+
+export const getDonationMatchStatusService = async (donationId, donorId) => {
+  // Verify donor owns the donation
+  const { data: donation, error: donationError } = await supabase
+    .from('donor_donate')
+    .select('id, donor_id')
+    .eq('id', donationId)
+    .single();
+
+  if (donationError || !donation) {
+    throw new Error('Donation not found');
+  }
+  if (String(donation.donor_id) !== String(donorId)) {
+    throw new Error('Unauthorized');
+  }
+
+  const { data: match, error: matchError } = await supabase
+    .from('donation_matches')
+    .select('*')
+    .eq('donation_id', donationId)
+    .eq('status', 'accepted')
+    .order('accepted_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (matchError) throw matchError;
+  if (!match) {
+    return { status: 'pending' };
+  }
+
+  const { data: ngo } = await supabase
+    .from('ngo_register')
+    .select('*')
+    .eq('ngo_id', match.ngo_id)
+    .maybeSingle();
+
+  return {
+    status: 'accepted',
+    match,
+    ngo,
+    volunteer: null
   };
 };

@@ -4,7 +4,6 @@ import supabase from '../config/supabaseClient.js';
 export const registerNgoService = async (data) => {
   const {
     ngo_name,
-    ngo_reg_id,
     phone,
     email,
     pass,
@@ -19,7 +18,6 @@ export const registerNgoService = async (data) => {
     .from('ngo_register')
     .insert([{
       ngo_name,
-      ngo_reg_id,
       phone,
       email,
       pass: hashedPass,
@@ -34,7 +32,7 @@ export const registerNgoService = async (data) => {
 
   // 🔥 AUTO LOGIN AFTER REGISTER
   const token = generateToken({
-    ngo_reg_id: ngo.ngo_reg_id,
+    ngo_id: ngo.ngo_id,
     role: 'ngo'
   });
 
