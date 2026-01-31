@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
 import '../App.css';
 import NgoHeader from './NgoHeader';
 import NgoFooter from './NgoFooter';
+import { getApiUrl } from '../config/api';
 
 // Placeholder volunteer data – replace with real data when wired to backend
 const VOLUNTEERS = [
@@ -12,8 +14,8 @@ const VOLUNTEERS = [
   { id: 5, name: 'Meera Patel', available: false },
 ];
 
-// Placeholder recent donations – replace with real data when wired to backend
-const RECENT_DONATIONS = [
+// Placeholder recent donations – will be replaced by API data
+let RECENT_DONATIONS = [
   { id: 1, donor: 'Spice Trail Caterers', item: 'Dal, rice, roti', quantity: '80 plates', date: '2026/01/30', status: 'In Transit' },
   { id: 2, donor: 'Taj Palace Restaurant', item: 'Biryani, raita', quantity: '45 plates', date: '2026/01/27', status: 'Completed' },
   { id: 3, donor: 'Sagar Ratna', item: 'South Indian thali', quantity: '60 plates', date: '2026/01/26', status: 'Completed' },
@@ -108,17 +110,109 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
   const [rejectionNotes, setRejectionNotes] = useState('');
   const [expiryRemainingSeconds, setExpiryRemainingSeconds] = useState(null);
   const [headerNotifications, setHeaderNotifications] = useState([]);
+  const [pendingDonations, setPendingDonations] = useState([]);
+  const [selectedDonation, setSelectedDonation] = useState(null); // Currently selected donation for review
   const expiryEndTimeRef = useRef(null);
   const chimeContextRef = useRef(null);
   const chimeIntervalRef = useRef(null);
   const chimeTimeoutRef = useRef(null);
 
-  const computeExpiryFromDonation = () => {
-    const d = PLACEHOLDER_DONATION_FOR_REVIEW;
-    const [hStr, mStr] = (d.timeCooked || '').split(':').map(Number);
+  // Fetch pending donations with distance and expiry info
+  useEffect(() => {
+    let previousDonationIds = new Set();
+    let isFirstLoad = true;
+
+    const fetchDonations = async () => {
+      const token = localStorage.getItem('ngoToken');
+      if (!token) return;
+
+      try {
+        const response = await axios.get(
+          getApiUrl('/api/matching/pending-donations'),
+          { headers: { 'Authorization': `Bearer ${token}` } }
+        );
+
+        if (response.data.success) {
+          const donations = response.data.data.donations || [];
+          console.log('✅ NGO Dashboard: Fetched', donations.length, 'pending donations');
+          
+          // Check for new donations (only after first load)
+          if (!isFirstLoad) {
+            const currentDonationIds = new Set(donations.map(d => d.id));
+            const newDonations = donations.filter(d => !previousDonationIds.has(d.id));
+            
+            if (newDonations.length > 0) {
+              console.log('🔔 NEW DONATIONS DETECTED:', newDonations.length);
+              
+              // Play notification sound FIRST
+              try {
+                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE=');
+                audio.play().catch(() => console.log('Audio play failed'));
+              } catch (e) {
+                console.log('Could not play sound');
+              }
+              
+              // Log new donations (removed alert, keeping in-web notification)
+              const donationDetails = newDonations.map(d => 
+                `• ${d.food_name} (${d.quantity} plates) - Distance: ${d.distance ? d.distance.distanceKm + ' km' : 'N/A'} - Expires in: ${d.expiryInfo.remainingHours}h ${d.expiryInfo.remainingMins}m`
+              ).join(', ');
+              
+              console.log(`🔔 NEW DONATION${newDonations.length > 1 ? 'S' : ''} RECEIVED! ${donationDetails}`);
+              
+              // Update notification state (this shows the in-web notification popup)
+              setShowNotification(true);
+            }
+            
+            previousDonationIds = currentDonationIds;
+          } else {
+            // First load - just store the IDs
+            previousDonationIds = new Set(donations.map(d => d.id));
+            isFirstLoad = false;
+          }
+          
+          setPendingDonations(donations);
+          
+          // Update header notifications with urgent donations
+          const urgentDonations = donations
+            .filter(d => d.expiryInfo?.urgencyLevel === 'high' && !d.expiryInfo.isExpired)
+            .slice(0, 3);
+          
+          if (urgentDonations.length > 0) {
+            setHeaderNotifications(urgentDonations.map(d => ({
+              id: d.id,
+              food: d.food_name,
+              expiry: `${d.expiryInfo.remainingHours}h ${d.expiryInfo.remainingMins}m`,
+              distance: d.distance ? `${d.distance.distanceKm} km` : 'N/A'
+            })));
+            setShowNotification(true);
+          }
+        }
+      } catch (error) {
+        console.error('❌ Failed to fetch donations:', error);
+      }
+    };
+
+    fetchDonations();
+    const interval = setInterval(fetchDonations, 5000); // Refresh every 5 seconds for testing
+    return () => clearInterval(interval);
+  }, []);
+
+  const computeExpiryFromDonation = (donation = null) => {
+    const d = donation || selectedDonation || PLACEHOLDER_DONATION_FOR_REVIEW;
+    
+    // If donation has expiryInfo (from backend), use it
+    if (d.expiryInfo && d.expiryInfo.expiresAt) {
+      const expiresAt = new Date(d.expiryInfo.expiresAt);
+      expiryEndTimeRef.current = expiresAt;
+      setExpiryRemainingSeconds(Math.max(0, Math.floor((expiresAt - Date.now()) / 1000)));
+      return;
+    }
+    
+    // Otherwise, compute from timeCooked and expiryWindow
+    const [hStr, mStr] = (d.timeCooked || d.time_cooked || '').split(':').map(Number);
     const cookDate = new Date();
     cookDate.setHours(Number.isNaN(hStr) ? 0 : hStr, Number.isNaN(mStr) ? 0 : mStr, 0, 0);
-    const expiryHours = parseExpiryWindow(d.expiryWindow);
+    const expiryHours = parseExpiryWindow(d.expiryWindow || d.expiry_window);
     let expiresAt = new Date(cookDate.getTime() + expiryHours * 3600 * 1000);
     if (expiresAt <= new Date()) {
       expiresAt = new Date(Date.now() + expiryHours * 3600 * 1000);
@@ -164,29 +258,37 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
     startChime(); // start in same click so browser allows audio
   };
 
-  const openReviewModal = () => {
+  const openReviewModal = (donation = null) => {
+    // Use the passed donation or fall back to the first pending donation
+    const donationToReview = donation || pendingDonations[0];
+    setSelectedDonation(donationToReview);
     setShowNotification(false);
     setShowReviewModal(true);
-    computeExpiryFromDonation();
+    if (donationToReview) {
+      computeExpiryFromDonation(donationToReview);
+    }
   };
 
   const closeReviewModal = () => {
     setShowReviewModal(false);
+    setSelectedDonation(null);
     setExpiryRemainingSeconds(null);
     expiryEndTimeRef.current = null;
   };
 
   const handleDismissPopup = () => {
-    const d = PLACEHOLDER_DONATION_FOR_REVIEW;
+    const d = pendingDonations[0] || PLACEHOLDER_DONATION_FOR_REVIEW;
     const expiryStr = expiryRemainingSeconds != null && expiryRemainingSeconds > 0
       ? formatExpiryCountdown(expiryRemainingSeconds) + ' left'
       : 'Expires soon';
+    const distance = d.distance ? `${d.distance.distanceKm} km away` : '1.2 km away';
+    const donorName = d.donorName || 'Donor';
     setHeaderNotifications((prev) => [
       ...prev,
       {
         id: `dismissed-${Date.now()}`,
         title: 'Donation request',
-        description: `${d.donorName} – surplus food available for pickup (1.2 km away, ${expiryStr}).`,
+        description: `${donorName} – surplus food available for pickup (${distance}, ${expiryStr}).`,
         time: 'Just now',
         icon: 'notifications',
       },
@@ -261,7 +363,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
               <div className="flex items-center gap-4 px-1">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400">
                   <span className="material-symbols-outlined text-sm text-ngo-blue">location_on</span>
-                  <span>1.2 km away</span>
+                  <span>{pendingDonations[0]?.distance ? `${pendingDonations[0].distance.distanceKm} km away` : '1.2 km away'}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400">
                   <span className="material-symbols-outlined text-sm text-amber-500">alarm</span>
@@ -282,7 +384,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                 </button>
                 <button
                   type="button"
-                  onClick={openReviewModal}
+                  onClick={() => openReviewModal(pendingDonations[0])}
                   className="px-6 py-2 text-sm font-bold text-white bg-ngo-blue hover:opacity-90 rounded-lg shadow-sm transition-all flex items-center gap-2"
                 >
                   Review
@@ -295,11 +397,33 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
 
         {/* Donation Review Modal – dimmed backdrop, data from donor donation details */}
         {showReviewModal && (() => {
-          const d = PLACEHOLDER_DONATION_FOR_REVIEW;
-          const storageLabel = d.storage === 'cold' ? 'Cold Storage' : 'None';
-          const storageHint = d.storage === 'cold' ? 'Keep at 4°C' : null;
-          const quantityPlates = d.quantity ? `${d.quantity} Plates` : '—';
-          const allergensText = Array.isArray(d.allergens) && d.allergens.length > 0 ? d.allergens.join(', ') : 'None listed';
+          const d = selectedDonation || PLACEHOLDER_DONATION_FOR_REVIEW;
+          
+          // Handle both frontend and backend formats
+          const foodName = d.food_name || d.foodName || 'N/A';
+          const dietaryType = d.dietary_type || d.dietaryType || 'N/A';
+          const timeCooked = d.time_cooked || d.timeCooked || 'N/A';
+          const expiryWindow = d.expiry_window || d.expiryWindow || 'N/A';
+          const quantity = d.quantity || 'N/A';
+          const storageValue = d.storage || '';
+          const allergens = d.allergens || [];
+          const location = d.location || d.donorAddress || 'N/A';
+          const donorName = d.donorName || 'Donor';
+          const requestId = d.id ? `FDR-${d.id}` : 'N/A';
+          const distance = d.distance ? `${d.distance.distanceKm} km away` : '';
+          
+          const storageLabel = storageValue === 'Cold Storage' || storageValue === 'cold' ? 'Cold Storage' : 'None';
+          const storageHint = storageLabel === 'Cold Storage' ? 'Keep at 4°C' : null;
+          const quantityPlates = quantity ? `${quantity} Plates` : '—';
+          const allergensText = Array.isArray(allergens) && allergens.length > 0 ? allergens.join(', ') : 'None listed';
+          
+          // Function to open location in Google Maps
+          const openInMaps = () => {
+            if (location && location !== 'N/A') {
+              const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+              window.open(mapsUrl, '_blank');
+            }
+          };
           return (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
             <div className="relative w-full max-w-2xl bg-background-light dark:bg-background-dark rounded-xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border border-ngo-blue/10">
@@ -308,7 +432,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                 <div className="flex items-center justify-between p-6">
                   <div className="flex flex-col gap-1">
                     <h1 className="text-[#131613] dark:text-white text-2xl font-bold leading-tight">Donation Details</h1>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm">Request ID: #{d.requestId}</p>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm">Request ID: #{requestId}</p>
                   </div>
                   <div className="flex gap-3 items-center">
                     <div className="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-full bg-amber-500/10 pl-2 pr-4 border border-amber-500/20">
@@ -336,27 +460,25 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                 <div className="p-6 pb-0">
                   <h3 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] mb-3">Donor Information</h3>
                   <div className="flex flex-stretch justify-between gap-4 rounded-xl bg-white dark:bg-[#1c261d] p-4 border border-ngo-blue/10 shadow-sm">
-                    <div className="flex flex-[2_2_0px] flex-col gap-4">
+                    <div className="flex flex-col gap-4 w-full">
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
                           <span className="material-symbols-outlined text-ngo-blue text-sm">verified_user</span>
                           <p className="text-ngo-blue text-xs font-bold uppercase tracking-wider leading-normal">License Verified</p>
                         </div>
-                        <p className="text-[#131613] dark:text-white text-lg font-bold leading-tight">{d.donorName}</p>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal">{d.donorAddress}</p>
+                        <p className="text-[#131613] dark:text-white text-lg font-bold leading-tight">{donorName}</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal">{location}</p>
+                        {distance && <p className="text-ngo-blue text-xs font-semibold">📍 {distance}</p>}
                       </div>
-                      <button type="button" className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center rounded-lg h-9 px-4 bg-ngo-blue/10 text-ngo-blue border border-ngo-blue/20 gap-2 text-sm font-medium w-fit transition-all hover:bg-ngo-blue/20">
+                      <button 
+                        type="button" 
+                        onClick={openInMaps}
+                        className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center rounded-lg h-9 px-4 bg-ngo-blue/10 text-ngo-blue border border-ngo-blue/20 gap-2 text-sm font-medium w-fit transition-all hover:bg-ngo-blue/20"
+                      >
                         <span className="material-symbols-outlined text-[18px]">map</span>
                         <span className="truncate">View on Map</span>
                       </button>
                     </div>
-                    {d.donorImageUrl && (
-                      <div
-                        className="w-32 h-32 bg-center bg-no-repeat bg-cover rounded-lg shrink-0 border border-ngo-blue/10"
-                        style={{ backgroundImage: `url("${d.donorImageUrl}")` }}
-                        aria-hidden
-                      />
-                    )}
                   </div>
                 </div>
                 {/* Food Specifications – from donor donation form fields */}
@@ -364,7 +486,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                   <h3 className="text-[#131613] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] mb-3">Food Specifications</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {/* Food Name (donor form: foodName) */}
-                    {d.foodName && (
+                    {foodName && foodName !== 'N/A' && (
                       <div className="md:col-span-2 flex items-center gap-4 bg-white dark:bg-[#1c261d] px-4 min-h-[72px] py-2 justify-between rounded-xl border border-ngo-blue/10">
                         <div className="flex items-center gap-4">
                           <div className="text-ngo-blue flex items-center justify-center rounded-lg bg-ngo-blue/10 shrink-0 size-12">
@@ -372,7 +494,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                           </div>
                           <div className="flex flex-col justify-center">
                             <p className="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider leading-normal">Food Name</p>
-                            <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{d.foodName}</p>
+                            <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{foodName}</p>
                           </div>
                         </div>
                       </div>
@@ -385,13 +507,13 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                         </div>
                         <div className="flex flex-col justify-center">
                           <p className="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider leading-normal">Dietary Type</p>
-                          <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{d.dietaryType === 'Veg' ? 'Vegetarian Only' : 'Non-Vegetarian'}</p>
+                          <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{dietaryType === 'Veg' ? 'Vegetarian Only' : 'Non-Vegetarian'}</p>
                         </div>
                       </div>
-                      <span className="bg-ngo-blue/20 text-ngo-blue px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shrink-0">{d.dietaryType || '—'}</span>
+                      <span className="bg-ngo-blue/20 text-ngo-blue px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shrink-0">{dietaryType || '—'}</span>
                     </div>
                     {/* Time Cooked (donor form: timeCooked) – displayed as 12h AM/PM */}
-                    {d.timeCooked != null && d.timeCooked !== '' && (
+                    {timeCooked != null && timeCooked !== '' && timeCooked !== 'N/A' && (
                       <div className="flex items-center gap-4 bg-white dark:bg-[#1c261d] px-4 min-h-[72px] py-2 justify-between rounded-xl border border-ngo-blue/10">
                         <div className="flex items-center gap-4">
                           <div className="text-ngo-blue flex items-center justify-center rounded-lg bg-ngo-blue/10 shrink-0 size-12">
@@ -399,13 +521,13 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                           </div>
                           <div className="flex flex-col justify-center">
                             <p className="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider leading-normal">Time Cooked</p>
-                            <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{formatTime12h(d.timeCooked)}</p>
+                            <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{formatTime12h(timeCooked)}</p>
                           </div>
                         </div>
                       </div>
                     )}
                     {/* Expiry Window (donor form: expiryWindow) */}
-                    {d.expiryWindow && (
+                    {expiryWindow && expiryWindow !== 'N/A' && (
                       <div className="flex items-center gap-4 bg-white dark:bg-[#1c261d] px-4 min-h-[72px] py-2 justify-between rounded-xl border border-ngo-blue/10">
                         <div className="flex items-center gap-4">
                           <div className="text-amber-500 flex items-center justify-center rounded-lg bg-amber-500/10 shrink-0 size-12">
@@ -413,7 +535,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                           </div>
                           <div className="flex flex-col justify-center">
                             <p className="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider leading-normal">Expiry Window</p>
-                            <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{d.expiryWindow}</p>
+                            <p className="text-[#131613] dark:text-white text-base font-bold leading-tight">{expiryWindow}</p>
                           </div>
                         </div>
                       </div>
@@ -669,57 +791,82 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                 </div>
               </div>
 
-              {/* Recent Donations – tabular form */}
+              {/* Pending Donations – tabular form with real data */}
               <div className="bg-white dark:bg-[#1c261d] rounded-xl border border-ngo-blue/10 shadow-sm overflow-hidden">
-                <h2 className="text-[#131613] dark:text-white text-lg font-bold p-6 pb-4">Recent Donations</h2>
+                <h2 className="text-[#131613] dark:text-white text-lg font-bold p-6 pb-4">Pending Donations</h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left">
-                    <thead>
-                      <tr className="border-b border-ngo-blue/10 bg-ngo-blue/5">
-                        <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                          Donor
-                        </th>
-                        <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                          Item
-                        </th>
-                        <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                          Quantity (plates)
-                        </th>
-                        <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                          Date
-                        </th>
-                        <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                          Status
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {RECENT_DONATIONS.map((d) => (
-                        <tr
-                          key={d.id}
-                          className="border-b border-ngo-blue/5 last:border-0 hover:bg-ngo-blue/5 transition-colors"
-                        >
-                          <td className="px-6 py-4 text-sm font-medium text-[#131613] dark:text-white">
-                            {d.donor}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{d.item}</td>
-                          <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{d.quantity}</td>
-                          <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{d.date}</td>
-                          <td className="px-6 py-4">
-                            <span
-                              className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                d.status === 'Completed'
-                                  ? 'bg-ngo-blue/20 text-ngo-blue'
-                                  : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                              }`}
-                            >
-                              {d.status}
-                            </span>
-                          </td>
+                  {pendingDonations.length === 0 ? (
+                    <div className="px-6 py-12 text-center">
+                      <span className="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600 mb-3">inbox</span>
+                      <p className="text-gray-500 dark:text-gray-400">No pending donations at the moment</p>
+                    </div>
+                  ) : (
+                    <table className="w-full text-left">
+                      <thead>
+                        <tr className="border-b border-ngo-blue/10 bg-ngo-blue/5">
+                          <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                            Food Item
+                          </th>
+                          <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                            Quantity
+                          </th>
+                          <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                            Distance
+                          </th>
+                          <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                            Expires In
+                          </th>
+                          <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                            Action
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {pendingDonations.map((donation) => (
+                          <tr
+                            key={donation.id}
+                            className="border-b border-ngo-blue/5 last:border-0 hover:bg-ngo-blue/5 transition-colors"
+                          >
+                            <td className="px-6 py-4 text-sm font-medium text-[#131613] dark:text-white">
+                              {donation.food_name}
+                              <span className={`ml-2 px-2 py-0.5 rounded text-xs font-semibold ${
+                                donation.dietary_type === 'Veg' 
+                                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                  : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                              }`}>
+                                {donation.dietary_type}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{donation.quantity} plates</td>
+                            <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
+                              {donation.distance ? `${donation.distance.distanceKm} km` : 'N/A'}
+                            </td>
+                            <td className="px-6 py-4">
+                              <span
+                                className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                  donation.expiryInfo?.urgencyLevel === 'high'
+                                    ? 'bg-red-500/20 text-red-600 dark:text-red-400'
+                                    : donation.expiryInfo?.urgencyLevel === 'medium'
+                                    ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                                    : 'bg-green-500/20 text-green-600 dark:text-green-400'
+                                }`}
+                              >
+                                {donation.expiryInfo ? `${donation.expiryInfo.remainingHours}h ${donation.expiryInfo.remainingMins}m` : 'N/A'}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <button
+                                onClick={() => openReviewModal(donation)}
+                                className="px-4 py-2 bg-ngo-blue text-white text-xs font-bold rounded-lg hover:opacity-90 transition-all"
+                              >
+                                Review
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               </div>
             </div>

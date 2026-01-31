@@ -345,20 +345,61 @@ function DonorDonate({ onBack, onSearchStart, onLogout }) {
         console.log('✅ Number of donations created:', donations.length);
         console.log('✅ Donation IDs:', donations.map(d => d.id));
         
-        // Show success message briefly before navigating
-        alert(`Success! Created ${donations.length} donation(s) in database.\nDonation IDs: ${donations.map(d => d.id).join(', ')}`);
+        // Log success (removed alert)
+        const donationNames = donations.map(d => d.food_name).join(', ');
+        const donationIds = donations.map(d => d.id).join(', ');
+        console.log(`✅ Success! ${donations.length} donation(s) created: ${donationNames} (IDs: ${donationIds})`);
         
-        // Store donation data and IDs for later use (search/match flow)
-        const donationWithPayload = {
-          ...payload,
-          donationIds: donations.map(d => d.id),
-          donorId: donations[0].donor_id,
-          donations: donations,
-        };
+        // Fetch nearby NGOs for the first donation
+        const firstDonationId = donations[0].id;
+        console.log('🔍 Finding nearby NGOs for donation:', firstDonationId);
+        
+        try {
+          const matchingResponse = await axios.get(
+            getApiUrl(`/api/matching/nearby-ngos/${firstDonationId}`)
+          );
+          
+          console.log('✅ Matching response:', matchingResponse.data);
+          
+          const matchingData = matchingResponse.data.data;
+          const matchedCount = matchingData.matchedCount || 0;
+          const expiryInfo = matchingData.expiryInfo;
+          
+          // Log matching results (removed alerts)
+          if (matchedCount > 0) {
+            console.log(`🎉 Found ${matchedCount} nearby NGO(s)! Food expires in: ${expiryInfo.remainingHours}h ${expiryInfo.remainingMins}m`);
+          } else {
+            console.log(`⚠️ No nearby NGOs found within range. Food expires in: ${expiryInfo.remainingHours}h ${expiryInfo.remainingMins}m`);
+          }
+          
+          // Store donation data with matching results
+          const donationWithPayload = {
+            ...payload,
+            donationIds: donations.map(d => d.id),
+            donorId: donations[0].donor_id,
+            donations: donations,
+            matchingResults: matchingData
+          };
 
-        // Call parent callback with donation data
-        if (onSearchStart) {
-          onSearchStart(donationWithPayload);
+          // Call parent callback with donation data
+          if (onSearchStart) {
+            onSearchStart(donationWithPayload);
+          }
+        } catch (matchError) {
+          console.error('❌ Matching error:', matchError);
+          console.log('⚠️ Donations created but matching failed. Proceeding anyway...');
+          
+          // Still proceed even if matching fails
+          const donationWithPayload = {
+            ...payload,
+            donationIds: donations.map(d => d.id),
+            donorId: donations[0].donor_id,
+            donations: donations,
+          };
+          
+          if (onSearchStart) {
+            onSearchStart(donationWithPayload);
+          }
         }
       } else {
         setSubmitError('Failed to create donation. Please try again.');

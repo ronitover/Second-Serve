@@ -85,7 +85,8 @@ function App() {
           onBack={() => navigate('/donor/dashboard')}
           onSearchStart={(formData) => {
             console.log('Donation form submitted:', formData);
-            navigate('/donor/search');
+            // Pass matching results to search page
+            navigate('/donor/search', { state: { donationData: formData } });
           }}
           onLogout={() => navigate('/donor/login')}
         />
