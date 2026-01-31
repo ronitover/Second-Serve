@@ -29,7 +29,7 @@ The result: **edible food reaches NGOs before it expires**, reducing waste and i
 
 ---
 
-## 🚀 Innovation & Creativity
+## Innovation & Creativity
 
 SecondServe goes beyond a simple listing platform by introducing:
 
@@ -42,7 +42,7 @@ This approach mirrors real-world logistics systems (e.g., food delivery platform
 
 ---
 
-## 🧠 Technical Complexity & Stack
+## Technical Complexity & Stack
 
 SecondServe is a **full-stack, production-style MVP** with real backend logic and external API integrations.
 
@@ -67,7 +67,7 @@ The project balances **algorithmic logic**, **API orchestration**, and **fronten
 
 ---
 
-## 🌍 Usability & Impact
+## Usability & Impact
 
 SecondServe is designed to be **fast, intuitive, and inclusive**:
 
@@ -86,7 +86,7 @@ The platform transforms surplus food from a liability into an **immediate opport
 
 ---
 
-## ⚙️ Setup Instructions
+## Setup Instructions
 
 ### Prerequisites
 - Node.js (v18+ recommended)
