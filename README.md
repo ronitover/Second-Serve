@@ -4,7 +4,7 @@
 # College Name : Dr.NSAM First Grade College
 
 
-### Problem Statement : 
+### Problem Statement 
 
 Building a digital platform to connect surplus food sources with NGO's for real-time redistribution and waste reduction.
 
@@ -15,7 +15,9 @@ There is no real-time, intelligent system that:
 - Accounts for **food expiry + travel feasibility**
 - Enables fast, fair, and transparent pickup coordination
 
-### Proposed Solution :
+---
+
+### Proposed Solution 
 
 **SecondServe** is a real-time surplus-food redistribution platform that digitally connects **food donors** with **NGOs** based on proximity, food expiry, and pickup feasibility.
 
