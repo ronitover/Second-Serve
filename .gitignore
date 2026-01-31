@@ -25,3 +25,5 @@ web.txt
 backend/.env
 .env
 hello.txt
+
+.env.example
