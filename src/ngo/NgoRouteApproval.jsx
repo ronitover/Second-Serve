@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import '../App.css';
 import NgoHeader from './NgoHeader';
 import NgoFooter from './NgoFooter';
+import { useLocation } from 'react-router-dom';
+import axios from 'axios';
+import { getApiUrl } from '../config/api';
+import { loadGoogleMapsScript } from '../utils/loadGoogleMaps';
 
 // Placeholder volunteers for assign modal – replace with API when wired
 const VOLUNTEERS = [
@@ -13,20 +17,199 @@ const VOLUNTEERS = [
 
 // Indian placeholder data for accepted request / route approval
 const ROUTE_DATA = {
-  donorName: 'Spice Trail Caterers',
-  donorAddress: 'Block A, Okhla Industrial Area Phase 1, New Delhi 110020',
-  hubName: 'SecondServe NGO Hub',
-  hubAddress: 'Nehru Place, New Delhi 110019',
-  estimatedMins: '~18 mins',
-  distanceKm: '6.8 km',
-  volume: '80 plates',
+  donorName: '',
+  donorAddress: '',
+  hubName: '',
+  hubAddress: '',
+  estimatedMins: '—',
+  distanceKm: '—',
+  volume: '—',
   storage: '', // donor form: '' = None, 'cold' = Cold Storage
-  donorSince: 'Verified Partner since 2026',
+  donorSince: '',
 };
 
 function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedVolunteerId, setSelectedVolunteerId] = useState(null);
+  const [mapsReady, setMapsReady] = useState(false);
+  const [routeError, setRouteError] = useState('');
+  const [etaText, setEtaText] = useState(ROUTE_DATA.estimatedMins);
+  const [distanceText, setDistanceText] = useState(ROUTE_DATA.distanceKm);
+  const location = useLocation();
+  const mapRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const directionsRendererRef = useRef(null);
+  const markersRef = useRef([]);
+  const routeData = location.state?.routeData;
+  const [routeState, setRouteState] = useState(() => (routeData ? { ...ROUTE_DATA, ...routeData } : ROUTE_DATA));
+  const effectiveRouteData = useMemo(() => routeState, [routeState]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadGoogleMapsScript()
+      .then(() => {
+        if (!cancelled) setMapsReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setRouteError('Google Maps could not be loaded.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const invalidAddress = (value) => !value || value === 'Address unavailable';
+    const hasAddresses = !invalidAddress(effectiveRouteData.donorAddress) && !invalidAddress(effectiveRouteData.hubAddress);
+    if (hasAddresses) return;
+    const token = localStorage.getItem('ngoToken');
+    if (!token) {
+      setRouteError('NGO token missing. Please log in again.');
+      return;
+    }
+    const fetchRouteData = async () => {
+      try {
+        const response = await axios.get(
+          getApiUrl('/api/matching/pending-donations'),
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (!response.data?.success) {
+          setRouteError('Failed to load pickup details.');
+          return;
+        }
+        const ngo = response.data.data?.ngo;
+        const donations = response.data.data?.donations || [];
+        const targetId = routeData?.donationId;
+        const donation = targetId ? donations.find((d) => d.id === targetId) : donations[0];
+        if (!donation || !ngo) {
+          setRouteError('Pickup details not available yet.');
+          return;
+        }
+        setRouteState((prev) => ({
+          ...prev,
+          donationId: donation.id,
+          donorName: donation.donorName || donation.donor_register?.name || 'Donor',
+          donorAddress: donation.location || donation.donorAddress || donation.donor_register?.add || 'Address unavailable',
+          hubName: ngo.ngo_name || 'SecondServe NGO Hub',
+          hubAddress: ngo.address || 'Address unavailable',
+          estimatedMins: donation.distance?.durationText || prev.estimatedMins,
+          distanceKm: donation.distance?.distanceText || prev.distanceKm,
+          volume: donation.quantity ? `${donation.quantity} plates` : prev.volume,
+          storage: donation.storage || prev.storage,
+        }));
+      } catch (e) {
+        setRouteError('Failed to load pickup details.');
+      }
+    };
+    fetchRouteData();
+  }, [effectiveRouteData.donorAddress, effectiveRouteData.hubAddress, routeData]);
+
+  useEffect(() => {
+    if (!mapsReady || !mapRef.current || !window.google?.maps) return;
+    const donorAddress = effectiveRouteData.donorAddress;
+    const hubAddress = effectiveRouteData.hubAddress;
+    if (!donorAddress || !hubAddress) return;
+
+    const map = mapInstanceRef.current || new window.google.maps.Map(mapRef.current, {
+      center: { lat: 20.5937, lng: 78.9629 }, // India center fallback
+      zoom: 12,
+      mapTypeControl: true,
+      streetViewControl: false,
+      fullscreenControl: true,
+      zoomControl: true,
+    });
+    mapInstanceRef.current = map;
+
+    if (!directionsRendererRef.current) {
+      directionsRendererRef.current = new window.google.maps.DirectionsRenderer({
+        map,
+        suppressMarkers: true,
+      });
+    }
+
+    const service = new window.google.maps.DirectionsService();
+    service.route(
+      {
+        origin: hubAddress,
+        destination: hubAddress,
+        waypoints: [{ location: donorAddress, stopover: true }],
+        optimizeWaypoints: false,
+        travelMode: window.google.maps.TravelMode.DRIVING,
+      },
+      (result, status) => {
+        if (status === 'OK' && result?.routes?.[0]?.legs?.length) {
+          directionsRendererRef.current.setDirections(result);
+          const legs = result.routes[0].legs;
+          const totals = legs.reduce(
+            (acc, leg) => {
+              acc.distanceMeters += leg.distance?.value || 0;
+              acc.durationSeconds += leg.duration?.value || 0;
+              return acc;
+            },
+            { distanceMeters: 0, durationSeconds: 0 }
+          );
+          const totalKm = (totals.distanceMeters / 1000).toFixed(1);
+          const totalMins = Math.round(totals.durationSeconds / 60);
+          setEtaText(totalMins > 0 ? `${totalMins} mins` : effectiveRouteData.estimatedMins);
+          setDistanceText(totals.distanceMeters > 0 ? `${totalKm} km` : effectiveRouteData.distanceKm);
+          setRouteError('');
+
+          // Clear existing markers
+          markersRef.current.forEach((m) => m.setMap(null));
+          markersRef.current = [];
+
+          const ngoPosition = legs[0]?.start_location;
+          const donorPosition = legs[0]?.end_location;
+          const makePinIcon = (color) => {
+            const svg = `
+              <svg xmlns="http://www.w3.org/2000/svg" width="36" height="48" viewBox="0 0 36 48">
+                <path d="M18 47C18 47 34 29.8 34 18C34 8.6 26.8 1 18 1C9.2 1 2 8.6 2 18C2 29.8 18 47 18 47Z" fill="${color}" stroke="white" stroke-width="2"/>
+                <circle cx="18" cy="18" r="8" fill="white" fill-opacity="0.2"/>
+              </svg>
+            `;
+            return {
+              url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
+              scaledSize: new window.google.maps.Size(36, 48),
+              labelOrigin: new window.google.maps.Point(18, 18),
+            };
+          };
+
+          if (ngoPosition) {
+            const ngoMarker = new window.google.maps.Marker({
+              position: ngoPosition,
+              map,
+              label: {
+                text: 'N',
+                color: '#ffffff',
+                fontWeight: '700',
+                fontSize: '12px',
+              },
+              icon: makePinIcon('#1e88e5'),
+              title: 'NGO',
+            });
+            markersRef.current.push(ngoMarker);
+          }
+          if (donorPosition) {
+            const donorMarker = new window.google.maps.Marker({
+              position: donorPosition,
+              map,
+              label: {
+                text: 'D',
+                color: '#ffffff',
+                fontWeight: '700',
+                fontSize: '12px',
+              },
+              icon: makePinIcon('#d32f2f'),
+              title: 'Donor',
+            });
+            markersRef.current.push(donorMarker);
+          }
+        } else {
+          setRouteError('Could not calculate route for the provided addresses.');
+        }
+      }
+    );
+  }, [mapsReady, effectiveRouteData]);
 
   const handleApproveClick = () => {
     setSelectedVolunteerId(null);
@@ -56,7 +239,7 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                     Review Pickup Route
                   </h1>
                   <p className="text-gray-500 dark:text-gray-400 text-base">
-                    Review timing and volunteer allocation for {ROUTE_DATA.donorName} donation pickup.
+                    Review timing and volunteer allocation for {effectiveRouteData.donorName} donation pickup.
                   </p>
                 </div>
                 <div className="flex gap-3">
@@ -87,12 +270,12 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                       <div className="flex items-center gap-4">
                         <div className="flex items-center gap-2">
                           <span className="material-symbols-outlined text-ngo-blue">schedule</span>
-                          <span className="text-[#131613] dark:text-white font-bold">{ROUTE_DATA.estimatedMins}</span>
+                          <span className="text-[#131613] dark:text-white font-bold">{etaText}</span>
                         </div>
                         <div className="w-px h-4 bg-ngo-blue/20" />
                         <div className="flex items-center gap-2">
                           <span className="material-symbols-outlined text-gray-500 dark:text-gray-400">distance</span>
-                          <span className="text-gray-600 dark:text-gray-400 font-medium">{ROUTE_DATA.distanceKm}</span>
+                          <span className="text-gray-600 dark:text-gray-400 font-medium">{distanceText}</span>
                         </div>
                       </div>
                       <div className="flex gap-2">
@@ -114,41 +297,17 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                     </div>
                     {/* Map canvas placeholder */}
                     <div className="relative w-full aspect-[16/9] bg-gray-100 dark:bg-gray-900 overflow-hidden">
-                      <div
-                        className="absolute inset-0 bg-cover bg-center opacity-90 grayscale-[15%]"
-                        style={{
-                          backgroundImage: "url('https://images.unsplash.com/photo-1524661135-423995f22d0b?w=800')",
-                        }}
-                        aria-hidden
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-                          <path
-                            d="M20,80 Q40,60 50,40 T80,20"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeDasharray="4"
-                            strokeWidth="2"
-                            className="text-ngo-blue"
-                          />
-                        </svg>
-                      </div>
-                      <div className="absolute top-[20%] right-[20%] flex flex-col items-center">
-                        <span className="material-symbols-outlined text-ngo-blue text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-                          location_on
-                        </span>
-                        <span className="bg-white dark:bg-[#1c261d] px-2 py-1 rounded text-[10px] font-bold shadow-md mt-1 border border-ngo-blue/20">
-                          DONOR
-                        </span>
-                      </div>
-                      <div className="absolute bottom-[20%] left-[20%] flex flex-col items-center">
-                        <span className="material-symbols-outlined text-gray-700 dark:text-white text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-                          home
-                        </span>
-                        <span className="bg-white dark:bg-[#1c261d] px-2 py-1 rounded text-[10px] font-bold shadow-md mt-1 border border-ngo-blue/20">
-                          HUB
-                        </span>
-                      </div>
+                      <div ref={mapRef} className="absolute inset-0" />
+                      {!mapsReady && !routeError && (
+                        <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm bg-white/70 dark:bg-[#1c261d]/70">
+                          Loading map…
+                        </div>
+                      )}
+                      {routeError && (
+                        <div className="absolute inset-0 flex items-center justify-center text-red-600 text-sm bg-white/80 dark:bg-[#1c261d]/80 px-6 text-center">
+                          {routeError}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -171,7 +330,7 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                               Pickup
                             </p>
                             <p className="text-[#131613] dark:text-white text-sm font-semibold">
-                              {ROUTE_DATA.donorName}, {ROUTE_DATA.donorAddress}
+                              {effectiveRouteData.donorName}, {effectiveRouteData.donorAddress}
                             </p>
                           </div>
                           <div>
@@ -179,7 +338,7 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                               Drop-off
                             </p>
                             <p className="text-[#131613] dark:text-white text-sm font-semibold">
-                              {ROUTE_DATA.hubName}, {ROUTE_DATA.hubAddress}
+                              {effectiveRouteData.hubName}, {effectiveRouteData.hubAddress}
                             </p>
                           </div>
                         </div>
@@ -197,18 +356,18 @@ function NgoRouteApproval({ onLogout, onBack, onBackToDashboard, onApprove }) {
                         <span className="material-symbols-outlined text-2xl">restaurant</span>
                       </div>
                       <div>
-                        <p className="text-[#131613] dark:text-white font-bold leading-tight">{ROUTE_DATA.donorName}</p>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm">{ROUTE_DATA.donorSince}</p>
+                        <p className="text-[#131613] dark:text-white font-bold leading-tight">{effectiveRouteData.donorName}</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm">{effectiveRouteData.donorSince}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="bg-ngo-blue/5 dark:bg-ngo-blue/10 p-3 rounded-lg border border-ngo-blue/10">
                         <p className="text-gray-500 dark:text-gray-400 text-[10px] font-bold uppercase">Volume</p>
-                        <p className="text-[#131613] dark:text-white text-sm font-bold">{ROUTE_DATA.volume}</p>
+                        <p className="text-[#131613] dark:text-white text-sm font-bold">{effectiveRouteData.volume}</p>
                       </div>
                       <div className="bg-ngo-blue/5 dark:bg-ngo-blue/10 p-3 rounded-lg border border-ngo-blue/10">
                         <p className="text-gray-500 dark:text-gray-400 text-[10px] font-bold uppercase">Storage Conditions</p>
-                        <p className="text-[#131613] dark:text-white text-sm font-bold">{ROUTE_DATA.storage === 'cold' ? 'Cold Storage' : 'None'}</p>
+                        <p className="text-[#131613] dark:text-white text-sm font-bold">{effectiveRouteData.storage === 'cold' ? 'Cold Storage' : 'None'}</p>
                       </div>
                     </div>
                   </div>

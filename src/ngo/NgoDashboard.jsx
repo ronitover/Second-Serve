@@ -111,6 +111,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
   const [expiryRemainingSeconds, setExpiryRemainingSeconds] = useState(null);
   const [headerNotifications, setHeaderNotifications] = useState([]);
   const [pendingDonations, setPendingDonations] = useState([]);
+  const [ngoInfo, setNgoInfo] = useState(null);
   const [selectedDonation, setSelectedDonation] = useState(null); // Currently selected donation for review
   const expiryEndTimeRef = useRef(null);
   const chimeContextRef = useRef(null);
@@ -171,6 +172,7 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
           }
           
           setPendingDonations(donations);
+          setNgoInfo(response.data.data.ngo || null);
           
           // Update header notifications with urgent donations
           const urgentDonations = donations
@@ -593,8 +595,21 @@ function NgoDashboard({ onLogout, onAcceptRequest }) {
                   <button
                     type="button"
                     onClick={() => {
+                      const d = selectedDonation || pendingDonations[0] || PLACEHOLDER_DONATION_FOR_REVIEW;
+                      const routePayload = {
+                        donationId: d.id,
+                        donorName: d.donorName || d.donor_name || d.donor || d.donor_register?.name || 'Donor',
+                        donorAddress: d.location || d.donorAddress || d.donor_register?.add || 'Address unavailable',
+                        hubName: ngoInfo?.ngo_name || ngoInfo?.name || 'SecondServe NGO Hub',
+                        hubAddress: ngoInfo?.address || 'Address unavailable',
+                        estimatedMins: d.distance?.durationText || '—',
+                        distanceKm: d.distance?.distanceText || (d.distance?.distanceKm ? `${d.distance.distanceKm} km` : '—'),
+                        volume: d.quantity ? `${d.quantity} plates` : '—',
+                        storage: d.storage || '',
+                        donorSince: 'Verified Partner',
+                      };
                       closeReviewModal();
-                      if (onAcceptRequest) onAcceptRequest();
+                      if (onAcceptRequest) onAcceptRequest(routePayload);
                     }}
                     className="flex-1 flex items-center justify-center gap-2 bg-ngo-blue text-white font-bold py-3 px-6 rounded-lg transition-all hover:opacity-90 active:scale-[0.98]"
                   >

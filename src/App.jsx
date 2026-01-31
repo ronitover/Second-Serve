@@ -155,7 +155,7 @@ function App() {
         <NgoDashboard
           onStartDonation={() => navigate('/ngo/donate')}
           onLogout={() => navigate('/ngo/login')}
-          onAcceptRequest={() => navigate('/ngo/route-approval')}
+          onAcceptRequest={(routeData) => navigate('/ngo/route-approval', { state: { routeData } })}
         />
       } />
       <Route path="/ngo/route-approval" element={
