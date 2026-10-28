@@ -1,7 +1,5 @@
 # Project Name : Second Serve
 # Problem Statement ID : CS01SW
-# Team Name : Kairos
-# College Name : Dr.NSAM First Grade College
 
 
 ### Problem Statement 
